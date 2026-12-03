@@ -1,0 +1,48 @@
+name: Seoul Job Radar (Zero-PC 10min Auto Push)
+
+on:
+  schedule:
+    # Runs every 15 minutes 24/7 on GitHub's free cloud servers (no PC needed)
+    - cron: '*/15 * * * *'
+  workflow_dispatch: # Allows manual 1-tap trigger from GitHub Mobile App anytime!
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  radar-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4
+
+      - name: Run Seoul Job Radar Pipeline
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+          SARAMIN_API_KEY: ${{ secrets.SARAMIN_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          python job_radar_pipeline.py
+
+      - name: Commit updated state & mobile dashboard feed
+        run: |
+          git config user.name "Seoul Job Radar Bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add data/seen_jobs.json docs/jobs.json
+          git diff --staged --quiet || git commit -m "radar: update live Seoul jobs feed"
+          git push
