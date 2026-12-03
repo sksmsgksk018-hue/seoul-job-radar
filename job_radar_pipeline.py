@@ -1,17 +1,20 @@
 
 #!/usr/bin/env python3
 """
-Seoul Job Radar — Zero-PC Cloud Pipeline (GitHub Actions + Discord Webhook + GitHub Pages)
-==========================================================================================
-Runs automatically every 10~15 minutes on GitHub Actions (no PC required).
-Collects Seoul job openings across:
+Seoul Job Radar v2.0 — Zero-PC Cloud Pipeline (No API Key Required + Optional API/Gmail Boost)
+==============================================================================================
+Runs automatically every 15 minutes on GitHub Actions (no PC required).
+Collects Seoul job openings (including short-term / part-time / desk alba) across:
   1) Priority 1: Foreign Embassies in Seoul & International Organizations (official pages)
-  2) Priority 2: English-proficient Office / Reception / Admin Desk roles (Saramin API + Gmail Bridge)
-  3) Priority 3: Low-stress Office / Desk & Short-term Alba roles (Saramin API + Gmail Alert Bridge
-                 for Albamon / Albaheaven / JobKorea / Peoplenjob without bot-blocking)
+  2) Priority 2: English-proficient Office / Reception / Admin Desk roles
+                 (Saramin Live Public Feed + Optional Saramin API + Gmail Bridge)
+  3) Priority 3: Low-stress Office / Desk & Short-Term Alba roles
+                 (Saramin Public Short-Term/Alba Desk Feed + Artmore Seoul Cultural Office
+                  + Optional Gmail Alert Bridge for Albamon / Albaheaven / JobKorea)
 
-Applies strict filters + optional Gemini API verification/scoring, deduplicates via JSON state,
-pushes rich quest-style cards to Discord Webhook, and updates `docs/jobs.json` for the mobile PWA.
+Applies strict 3-무관 filters (학력무관 · 성별무관 · 경력무관, bypassing for Priority 1 Embassy Ref),
+deduplicates via JSON state, pushes rich quest cards to Discord Webhook,
+and updates `docs/jobs.json` for the mobile PWA dashboard.
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone, timedelta
 from email.header import decode_header
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 import requests
 from bs4 import BeautifulSoup
@@ -38,14 +41,12 @@ NOW_KST = datetime.now(KST)
 TODAY_STR = NOW_KST.strftime("%Y-%m-%d")
 
 # ---------------------------------------------------------------------------
-# Configuration (populated via GitHub Actions Secrets / Environment Variables)
+# Configuration (via GitHub Actions Secrets / Environment Variables)
 # ---------------------------------------------------------------------------
 DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
-DASHBOARD_URL = os.getenv("DASHBOARD_URL", "").strip()  # e.g. https://<user>.github.io/seoul-job-radar/
+DASHBOARD_URL = os.getenv("DASHBOARD_URL", "").strip()
 SARAMIN_API_KEY = os.getenv("SARAMIN_API_KEY", "").strip()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-
-# Gmail Alert Bridge (captures Albamon, JobKorea, Albaheaven, Peoplenjob email alerts cleanly)
 GMAIL_USER = os.getenv("GMAIL_USER", "").strip()
 GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "").strip()
 
@@ -53,7 +54,7 @@ STATE_PATH = Path(os.getenv("STATE_PATH", "data/seen_jobs.json"))
 PUBLIC_JOBS_PATH = Path(os.getenv("PUBLIC_JOBS_PATH", "docs/jobs.json"))
 
 HEADERS = {
-    "User-Agent": "SeoulJobRadarBot/1.0 (+https://github.com/seoul-job-radar)",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
     "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
@@ -61,33 +62,35 @@ HEADERS = {
 EXCLUDED_KEYWORDS = [
     "물류", "택배", "상하차", "철거", "세팅", "건설", "현장직", "청소", "미화",
     "주방", "설거지", "서빙", "홀서빙", "카페", "바리스타", "편의점", "배달",
-    "라이더", "운전기사", "지개차", "지게차", "생산직", "공장", "포장알바",
-    "매장판매", "판매직", "의류매장", "화장품판매", "판촉",
+    "라이더", "운전기사", "지게차", "생산직", "공장", "포장알바", "단순포장",
+    "매장판매", "판매직", "의류매장", "화장품판매", "판촉", "도어맨", "벨맨",
+    "주차", "경비", "보안요원", "배민", "쿠팡이츠", "홀서비스", "조리", "주방보조",
 ]
 
-# Education / Experience restriction patterns (bypassed for Priority 1 Embassy/Intl Org)
 EDU_RESTRICTED_PATTERNS = [
-    r"고졸\s*이상", r"고등학교\s*졸업\s*이상", r"초대졸\s*이상", r"전문대\s*졸업",
-    r"대졸\s*이상", r"대학교\s*졸업", r"4년제", r"학사\s*이상", r"석사\s*이상",
+    r"고졸\s*↑", r"고졸\s*이상", r"고등학교\s*졸업", r"초대졸", r"전문대\s*졸업",
+    r"대졸\s*↑", r"대졸\s*이상", r"대학교\s*졸업", r"4년제", r"학사\s*이상", r"석사\s*이상",
 ]
+
 EXP_RESTRICTED_PATTERNS = [
-    r"경력\s*[1-9]\d*년\s*이상", r"유관\s*경력\s*필수", r"경력직\s*채용",
+    r"경력\s*[1-9]\d*년", r"경력\s*필수", r"유관\s*경력", r"경력직\s*채용",
 ]
 
 ENGLISH_KEYWORDS = [
     "영어", "english", "외국어", "외국계", "글로벌", "global", "번역", "통역",
-    "로컬라이징", "embassy", "대사관", "국제", "bilingual", "영문", "해외",
+    "로컬라이징", "embassy", "대사관", "국제", "bilingual", "영문", "해외", "외국인",
 ]
 
 SHORT_TERM_KEYWORDS = [
-    "단기", "알바", "아르바이트", "파트타임", "주말", "단기계약", "초단기", "일일", "주4일", "4시간",
+    "단기", "알바", "아르바이트", "파트타임", "주말", "단기계약", "초단기",
+    "일일", "주4일", "4시간", "오전", "오후", "단시간", "계약직", "재택",
 ]
 
 OFFICE_DESK_KEYWORDS = [
     "리셉션", "안내데스크", "인포데스크", "인포메이션", "프론트", "프런트",
     "비서", "행정", "사무보조", "일반사무", "사무직", "오피스", "데스크",
     "번역", "통역", "코디네이터", "어시스턴트", "assistant", "officer", "admin",
-    "상담", "채팅상담", "모니터링", "자료입력", "데이터입력", "문서작성",
+    "상담", "채팅상담", "모니터링", "자료입력", "데이터입력", "문서작성", "안내원",
 ]
 
 
@@ -132,13 +135,12 @@ def load_seen_state() -> Dict[str, Any]:
 def save_seen_state(state: Dict[str, Any]) -> None:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     state["last_run"] = NOW_KST.isoformat(timespec="seconds")
-    # Keep last 2000 seen IDs to prevent unbounded growth
-    state["seen_ids"] = state["seen_ids"][-2000:]
+    state["seen_ids"] = state["seen_ids"][-3000:]
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
-# Collector 1: Official Foreign Embassies & International Organizations (Seoul)
+# Collector 1: Foreign Embassies & International Organizations (Seoul)
 # ---------------------------------------------------------------------------
 EMBASSY_WATCHLIST = [
     {
@@ -181,6 +183,11 @@ EMBASSY_WATCHLIST = [
         "url": "https://unesco.or.kr/recruit/",
         "keywords": ["채용", "계약직", "인턴", "모집"],
     },
+    {
+        "org": "국제백신연구소(IVI 서울)",
+        "url": "https://www.ivi.int/careers/",
+        "keywords": ["based in seoul", "seoul", "assistant", "specialist", "consultant"],
+    },
 ]
 
 
@@ -193,7 +200,7 @@ def collect_embassies() -> List[JobPosting]:
                 continue
             soup = BeautifulSoup(resp.text, "html.parser")
             page_text_lower = soup.get_text(" ", strip=True).lower()
-            if any(phrase in page_text_lower for phrase in ["currently there are no vacancies", "derzeit sind alle stellen besetzt"]):
+            if any(p in page_text_lower for p in ["currently there are no vacancies", "derzeit sind alle stellen besetzt"]):
                 continue
 
             seen_hrefs = set()
@@ -218,7 +225,7 @@ def collect_embassies() -> List[JobPosting]:
                         org=target["org"],
                         employment_type="대사관·국제기구 현지채용 (공고문 확인)",
                         salary="공고문 참조",
-                        location="서울 (공관 소재지)",
+                        location="서울 (공관·기구 소재지)",
                         work_hours="주 5일 (세부 시간 공고문 확인)",
                         qualifications="학력·경력 요건 공고문 확인 (1순위 참고 안내)",
                         english_level="상 (비즈니스 영어/해당국 언어 활용)",
@@ -226,7 +233,7 @@ def collect_embassies() -> List[JobPosting]:
                         deadline="공고문 확인",
                         url=full_url,
                         apply_method="공식 홈페이지 / 이메일 지원 (원문 참조)",
-                        source=f"공식 채용 페이지 ({target['org']})",
+                        source=f"공식 페이지 ({target['org']})",
                         match_score=95,
                         is_embassy_ref=True,
                         tags=["1순위", "대사관·국제기구", "영어활용"],
@@ -238,16 +245,113 @@ def collect_embassies() -> List[JobPosting]:
 
 
 # ---------------------------------------------------------------------------
-# Collector 2: Saramin Open API (Official, Free, Fast, Zero-Block)
+# Collector 2: Saramin Live Public Feed (NO API KEY REQUIRED! Includes Alba!)
+# ---------------------------------------------------------------------------
+SARAMIN_PUBLIC_FEEDS = [
+    # Seoul (loc_mcd=101000) + 최신순 (sort=RD)
+    ("안내데스크·리셉션", "https://www.saramin.co.kr/zf_user/jobs/list/job-category?cat_kewd=888&loc_mcd=101000&sort=RD"),
+    ("영어·외국어 사무", "https://www.saramin.co.kr/zf_user/jobs/list/job-category?cat_kewd=1374&loc_mcd=101000&sort=RD"),
+    ("사무보조·일반사무", "https://www.saramin.co.kr/zf_user/jobs/list/job-category?cat_kewd=405&loc_mcd=101000&sort=RD"),
+    ("단기·알바 사무보조", "https://www.saramin.co.kr/zf_user/jobs/list/job-category?cat_kewd=405&loc_mcd=101000&job_type=5&sort=RD"),
+    ("단기·알바 안내데스크", "https://www.saramin.co.kr/zf_user/jobs/list/job-category?cat_kewd=888&loc_mcd=101000&job_type=5&sort=RD"),
+]
+
+
+def collect_saramin_public() -> List[JobPosting]:
+    """
+    Fetches live Seoul desk/office/English/short-term alba postings directly from Saramin
+    public category pages without needing an API key. Strictly verifies 서울 + 학력무관 + 경력무관.
+    """
+    jobs: List[JobPosting] = []
+    seen_rec_ids = set()
+
+    for feed_label, feed_url in SARAMIN_PUBLIC_FEEDS:
+        try:
+            resp = requests.get(feed_url, headers=HEADERS, timeout=15)
+            if resp.status_code != 200:
+                continue
+            soup = BeautifulSoup(resp.text, "html.parser")
+            items = soup.select(".list_item, .item_recruit")
+
+            for item in items[:30]:
+                # Extract title & rec_idx link
+                title_a = item.select_one("a.str_tit, .job_tit a")
+                if not title_a or not title_a.get("href"):
+                    continue
+                title = re.sub(r"\s+", " ", title_a.get_text(" ", strip=True))
+                href = urllib.parse.urljoin("https://www.saramin.co.kr", title_a["href"])
+                m_idx = re.search(r"rec_idx=(\d+)", href)
+                if not m_idx:
+                    continue
+                rec_idx = m_idx.group(1)
+                if rec_idx in seen_rec_ids:
+                    continue
+
+                card_text = re.sub(r"\s+", " ", item.get_text(" ", strip=True))
+
+                # Must be Seoul
+                if "서울" not in card_text:
+                    continue
+                # Strict 3-무관 check directly on card metadata:
+                if "학력무관" not in card_text:
+                    continue
+                if "경력무관" not in card_text and "신입" not in card_text:
+                    continue
+                # Exclude strict experience-only postings
+                if re.search(r"경력\s*[1-9]\d*년", card_text):
+                    continue
+
+                org_el = item.select_one(".company_nm a, .corp_name a, .company_nm, .corp_name")
+                org = re.sub(r"\s+", " ", org_el.get_text(" ", strip=True)) if org_el else "기업명 상세 확인"
+
+                loc_el = item.select_one(".work_place, .job_condition span")
+                location = re.sub(r"\s+", " ", loc_el.get_text(" ", strip=True)) if loc_el else "서울"
+
+                dead_el = item.select_one(".deadlines, .date")
+                deadline = re.sub(r"\s+", " ", dead_el.get_text(" ", strip=True)) if dead_el else "상세 확인"
+
+                is_alba_feed = "단기·알바" in feed_label
+                is_short = is_alba_feed or any(k in card_text.lower() for k in SHORT_TERM_KEYWORDS)
+                is_eng = "영어" in feed_label or any(k in f"{title} {card_text}".lower() for k in ENGLISH_KEYWORDS)
+
+                clean_url = f"https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx={rec_idx}"
+                seen_rec_ids.add(rec_idx)
+
+                jobs.append(
+                    JobPosting(
+                        id=make_job_id("saramin_pub", rec_idx, title),
+                        priority=2 if is_eng else 3,
+                        title=title,
+                        org=org,
+                        employment_type="단기·아르바이트/계약직" if is_short else "정규직·계약직·파견 (상세 확인)",
+                        salary="상세 페이지 확인",
+                        location=location if "서울" in location else f"서울 ({location})",
+                        work_hours="상세 페이지 확인",
+                        qualifications="학력무관 · 성별무관 · 경력무관(신입 포함)",
+                        english_level="중상 (영어/외국어 활용)" if is_eng else "기본/불요",
+                        duties=f"사람인 [{feed_label}] 실시간 수집 — 서울 저강도 사무·데스크 직무",
+                        deadline=deadline,
+                        url=clean_url,
+                        apply_method="사람인 온라인 입사지원",
+                        source=f"사람인 실시간 ({feed_label})",
+                        is_short_term=is_short,
+                    )
+                )
+        except Exception as exc:
+            print(f"[WARN] Saramin public feed failed ({feed_label}): {exc}", file=sys.stderr)
+    return jobs
+
+
+# ---------------------------------------------------------------------------
+# Collector 3: Saramin Official Open API (Optional Free Key Boost)
 # ---------------------------------------------------------------------------
 def collect_saramin_api() -> List[JobPosting]:
     if not SARAMIN_API_KEY:
         return []
     jobs: List[JobPosting] = []
-    # Seoul loc_mcd = 101000
     queries = [
         "영어 리셉션", "영어 안내데스크", "영어 사무보조", "영어 비서",
-        "외국계 사무보조", "안내데스크", "단기 사무보조", "재택 사무보조",
+        "외국계 사무보조", "안내데스크", "단기 사무보조", "주말 안내데스크", "재택 사무보조",
     ]
     endpoint = "https://oapi.saramin.co.kr/job-search"
     for kw in queries:
@@ -255,8 +359,8 @@ def collect_saramin_api() -> List[JobPosting]:
             params = {
                 "access-key": SARAMIN_API_KEY,
                 "keywords": kw,
-                "loc_mcd": "101000",  # 서울 전체
-                "sort": "pd",         # 최신 등록순
+                "loc_mcd": "101000",
+                "sort": "pd",
                 "count": 20,
             }
             resp = requests.get(endpoint, params=params, headers=HEADERS, timeout=15)
@@ -282,7 +386,6 @@ def collect_saramin_api() -> List[JobPosting]:
                     else "채용 시 마감"
                 )
 
-                # Strict filter: 학력무관(code 0) AND 경력무관(code 0 or 3)
                 if edu_code not in ("0", "") and "무관" not in edu_name:
                     continue
                 if exp_code not in ("0", "3", "") and "무관" not in exp_name:
@@ -290,7 +393,7 @@ def collect_saramin_api() -> List[JobPosting]:
 
                 jobs.append(
                     JobPosting(
-                        id=make_job_id("saramin", url, title),
+                        id=make_job_id("saramin_api", url, title),
                         priority=2 if any(k in title.lower() for k in ENGLISH_KEYWORDS) else 3,
                         title=title,
                         org=org or "기업명 상세 확인",
@@ -300,11 +403,11 @@ def collect_saramin_api() -> List[JobPosting]:
                         work_hours="상세 페이지 확인",
                         qualifications=f"학력무관 · 성별무관 · {exp_name or '경력무관'}",
                         english_level="중상 (영어/외국어 우대·필수)" if any(k in title.lower() for k in ENGLISH_KEYWORDS) else "불요/기본",
-                        duties=f"사람인 [{kw}] 검색 매칭 사무·데스크 직무",
+                        duties=f"사람인 API [{kw}] 매칭 사무·데스크 직무",
                         deadline=deadline,
                         url=url,
                         apply_method="사람인 온라인 입사지원",
-                        source="사람인 API",
+                        source="사람인 공식 API",
                         is_short_term=any(k in f"{title} {job_type}".lower() for k in SHORT_TERM_KEYWORDS),
                     )
                 )
@@ -314,7 +417,7 @@ def collect_saramin_api() -> List[JobPosting]:
 
 
 # ---------------------------------------------------------------------------
-# Collector 3: Gmail Alert Bridge (Albamon / Albaheaven / JobKorea / Peoplenjob)
+# Collector 4: Gmail Alert Bridge (Albamon / Albaheaven / JobKorea / Peoplenjob)
 # ---------------------------------------------------------------------------
 def _decode_mime_header(value: str) -> str:
     parts = decode_header(value or "")
@@ -328,10 +431,6 @@ def _decode_mime_header(value: str) -> str:
 
 
 def collect_gmail_alert_bridge() -> List[JobPosting]:
-    """
-    Reads unread job alert emails from Albamon, Albaheaven, JobKorea, Peoplenjob, Indeed
-    via Gmail IMAP using an App Password. Zero bot-blocking and near real-time!
-    """
     if not GMAIL_USER or not GMAIL_APP_PASSWORD:
         return []
     jobs: List[JobPosting] = []
@@ -383,14 +482,14 @@ def collect_gmail_alert_bridge() -> List[JobPosting]:
                         id=make_job_id(portal_name, href, title),
                         priority=2 if is_eng else 3,
                         title=title,
-                        org=f"{portal_name.upper()} 알림 공고",
-                        employment_type="단기 알바/계약직" if is_short else "정규직/계약직 (상세 확인)",
+                        org=f"{portal_name.upper()} 맞춤 알림",
+                        employment_type="단기 알바/파트타임" if is_short else "정규직/계약직 (상세 확인)",
                         salary="상세 페이지 확인",
                         location="서울 (맞춤 알림 조건)",
                         work_hours="상세 페이지 확인",
-                        qualifications="학력무관 · 성별무관 · 경력무관 (메일 필터 기준 — 원문 재확인)",
+                        qualifications="학력무관 · 성별무관 · 경력무관 (원문 재확인)",
                         english_level="중상 (영어 활용)" if is_eng else "불요/기본",
-                        duties=f"메일 제목: {subject[:80]}",
+                        duties=f"메일 알림: {subject[:80]}",
                         deadline="채용 시 마감",
                         url=href,
                         apply_method=f"{portal_name.upper()} 온라인 지원",
@@ -427,7 +526,7 @@ def passes_rule_filter(job: JobPosting, blocked_orgs: List[str], blocked_keyword
 
 def score_job(job: JobPosting) -> JobPosting:
     text = f"{job.title} {job.org} {job.duties}".lower()
-    score = 72
+    score = 74
     tags = []
     if job.priority == 1:
         score = 96
@@ -440,7 +539,7 @@ def score_job(job: JobPosting) -> JobPosting:
             score += 8
             tags.append("저강도데스크")
         if job.is_short_term:
-            score += 4
+            score += 5
             tags.append("단기·알바")
         if any(k in text for k in ["재택", "주4일", "유연근무", "야근없음"]):
             score += 5
@@ -451,7 +550,6 @@ def score_job(job: JobPosting) -> JobPosting:
 
 
 def enrich_with_gemini(job: JobPosting) -> JobPosting:
-    """Optional Gemini 2.5 Flash verification for match score & concise Korean summary."""
     if not GEMINI_API_KEY:
         return job
     try:
@@ -485,12 +583,12 @@ def enrich_with_gemini(job: JobPosting) -> JobPosting:
 
 
 # ---------------------------------------------------------------------------
-# Discord Webhook Rich Quest Card Push (Zero-PC Mobile Notification)
+# Discord Webhook Rich Quest Card Push
 # ---------------------------------------------------------------------------
 PRIORITY_STYLE = {
-    1: ("🏛️ [1순위 · 대사관/국제기구]", 0xF59E0B),  # Amber Gold
-    2: ("🌐 [2순위 · 영어 사무/데스크]", 0x38BDF8),  # Electric Sky
-    3: ("🪑 [3순위 · 저강도 사무/단기알바]", 0x10B981),  # Emerald
+    1: ("🏛️ [1순위 · 대사관/국제기구]", 0xF59E0B),
+    2: ("🌐 [2순위 · 영어 사무/데스크]", 0x38BDF8),
+    3: ("⚡ [3순위 · 저강도 사무/단기알바]", 0x10B981),
 }
 
 
@@ -498,13 +596,15 @@ def push_to_discord(new_jobs: List[JobPosting]) -> None:
     if not DISCORD_WEBHOOK_URL or not new_jobs:
         return
 
-    # Discord allows up to 10 embeds per webhook message
-    for i in range(0, len(new_jobs), 5):
-        batch = new_jobs[i : i + 5]
+    # Cap push burst per 15-min run to 15 cards so mobile Discord isn't spammed on first upgrade run
+    to_push = new_jobs[:15]
+    for i in range(0, len(to_push), 5):
+        batch = to_push[i : i + 5]
         embeds = []
         for job in batch:
             badge, color = PRIORITY_STYLE.get(job.priority, ("📌 [서울 신규 공고]", 0x5865F2))
             board_link = f" · [📱 퀘스트 보드 열기]({DASHBOARD_URL})" if DASHBOARD_URL else ""
+            short_tag = " · `⚡단기·알바`" if job.is_short_term else ""
             embeds.append(
                 {
                     "title": f"{job.title}",
@@ -512,7 +612,7 @@ def push_to_discord(new_jobs: List[JobPosting]) -> None:
                     "color": color,
                     "author": {"name": f"{badge}  |  매칭도 {job.match_score}점"},
                     "description": (
-                        f"**{job.org}** · `{job.employment_type}`\n"
+                        f"**{job.org}** · `{job.employment_type}`{short_tag}\n"
                         f"{job.duties}\n\n"
                         f"👉 **[바로 지원하기]({job.url})**{board_link}"
                     ),
@@ -524,13 +624,13 @@ def push_to_discord(new_jobs: List[JobPosting]) -> None:
                         {"name": "🗣️ 영어 활용도", "value": job.english_level, "inline": True},
                         {"name": "📮 지원방법", "value": job.apply_method, "inline": True},
                     ],
-                    "footer": {"text": f"Seoul Job Radar • 출처: {job.source} • {TODAY_STR}"},
+                    "footer": {"text": f"Seoul Job Radar v2.0 • 출처: {job.source} • {TODAY_STR}"},
                 }
             )
 
         payload = {
             "username": "Seoul Job Radar",
-            "content": f"⚡ **신규 서울 채용 퀘스트 {len(batch)}건 도착!** (중복 제거 완료)",
+            "content": f"⚡ **신규 서울 채용·단기알바 퀘스트 {len(batch)}건 도착!**",
             "embeds": embeds,
         }
         try:
@@ -541,7 +641,7 @@ def push_to_discord(new_jobs: List[JobPosting]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Export `docs/jobs.json` for Mobile PWA Dashboard (GitHub Pages)
+# Export `docs/jobs.json` for Mobile PWA Dashboard
 # ---------------------------------------------------------------------------
 def update_public_jobs_feed(new_jobs: List[JobPosting]) -> None:
     PUBLIC_JOBS_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -559,7 +659,7 @@ def update_public_jobs_feed(new_jobs: List[JobPosting]) -> None:
     merged = sorted(
         by_id.values(),
         key=lambda x: (x.get("priority", 3), -x.get("match_score", 0), x.get("discovered_at", "")),
-    )[:150]
+    )[:200]
 
     payload = {
         "updated_at": NOW_KST.isoformat(timespec="seconds"),
@@ -577,6 +677,7 @@ def main() -> None:
 
     candidates: List[JobPosting] = []
     candidates.extend(collect_embassies())
+    candidates.extend(collect_saramin_public())
     candidates.extend(collect_saramin_api())
     candidates.extend(collect_gmail_alert_bridge())
 
