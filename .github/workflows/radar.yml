@@ -2,7 +2,7 @@ name: Seoul Job Radar
 
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '13 */2 * * *'
   workflow_dispatch:
 
 permissions:
