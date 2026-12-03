@@ -1,0 +1,1574 @@
+```html
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Seoul Job Radar — Discord 실시간 채용 퀘스트 보드</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#080A0F',
+              900: '#0D1017',
+              850: '#121620',
+              800: '#171C28',
+              700: '#232A3B',
+            },
+            discord: '#5865F2',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --ring-track: rgba(148, 163, 184, 0.16);
+    }
+    html {
+      font-family: "Noto Sans KR", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-bar {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .quest-card-enter {
+      animation: questEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes questEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .quest-swipe-left {
+      animation: swipeLeft 0.22s ease-in forwards;
+    }
+    @keyframes swipeLeft {
+      to { opacity: 0; transform: translateX(-48px) rotate(-2deg); }
+    }
+    .quest-swipe-right {
+      animation: swipeRight 0.22s ease-in forwards;
+    }
+    @keyframes swipeRight {
+      to { opacity: 0; transform: translateX(48px) rotate(2deg); }
+    }
+    .discord-push-slide {
+      animation: pushDrop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pushDrop {
+      from { opacity: 0; transform: translate(-50%, -24px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+      animation: radarPulse 2.2s infinite;
+    }
+    @keyframes radarPulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30">
+
+  <!-- Live Discord Mobile Push Banner Simulator -->
+  <div id="discordPushBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92vw] max-w-md cursor-pointer">
+    <div class="discord-push-slide rounded-2xl bg-obsidian-850/95 border border-discord/50 shadow-2xl shadow-discord/20 p-3.5 text-slate-100 glass-bar">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-discord flex items-center justify-center shrink-0 shadow-inner">
+          <i data-lucide="bell-ring" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold tracking-wide text-indigo-300 uppercase">Discord · #채용-알림</span>
+            <span class="text-[10px] font-mono text-slate-400">방금 전</span>
+          </div>
+          <p id="pushBannerTitle" class="text-sm font-bold text-white truncate mt-0.5"></p>
+          <p id="pushBannerSub" class="text-xs text-slate-300 truncate mt-0.5"></p>
+        </div>
+        <button id="closePushBanner" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg" aria-label="알림 닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/[0.07] bg-white/85 dark:bg-obsidian-950/85 glass-bar">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <i data-lucide="radar" class="w-5 h-5 text-white"></i>
+          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white dark:border-obsidian-950 pulse-dot"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Seoul Job Radar</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-discord/15 text-indigo-600 dark:text-indigo-300 border border-discord/25">
+              Zero-PC · Discord
+            </span>
+          </div>
+          <p id="syncStatusText" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">2026-12-03 기준 · 검증 공고 14건</p>
+        </div>
+      </div>
+
+      <!-- Desktop Segmented View Switcher -->
+      <nav class="hidden md:flex items-center p-1 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06]" aria-label="메인 탐색">
+        <button data-nav="quest" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i> 퀘스트 덱
+        </button>
+        <button data-nav="feed" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="layout-list" class="w-3.5 h-3.5"></i> 레이더 피드
+        </button>
+        <button data-nav="pipeline" class="nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Discord · 파이프라인
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="simulatePushBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-discord hover:bg-indigo-500 text-white shadow-md shadow-discord/25 transition active:scale-95">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">푸시 테스트</span>
+        </button>
+        <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-obsidian-850 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 transition" aria-label="테마 전환">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 pt-5 pb-24 md:pb-12">
+
+    <!-- Compact Gamified KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div class="rounded-2xl p-3.5 bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">미확인 퀘스트</p>
+          <p id="kpiUnread" class="text-2xl font-extrabold font-mono tabular-nums mt-0.5 text-slate-900 dark:text-white">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-500/12 text-amber-500 flex items-center justify-center">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="rounded-2xl p-3.5 bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">관심 저장</p>
+          <p id="kpiSaved" class="text-2xl font-extrabold font-mono tabular-nums mt-0.5 text-sky-600 dark:text-sky-400">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-sky-500/12 text-sky-500 flex items-center justify-center">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="rounded-2xl p-3.5 bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">지원 완료</p>
+          <p id="kpiApplied" class="text-2xl font-extrabold font-mono tabular-nums mt-0.5 text-emerald-600 dark:text-emerald-400">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/12 text-emerald-500 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="rounded-2xl p-3.5 bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">오늘의 탐색 XP</p>
+          <span id="kpiLevel" class="text-[11px] font-mono font-bold text-indigo-600 dark:text-indigo-400">LV.1 · 0 XP</span>
+        </div>
+        <div class="mt-2.5 w-full h-2 rounded-full bg-slate-100 dark:bg-obsidian-700 overflow-hidden">
+          <div id="xpProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 transition-all duration-300" style="width: 12%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: QUEST DECK (Game-Style Active Action Mode)                  -->
+    <!-- =================================================================== -->
+    <section id="view-quest" class="view-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Main Quest Card Column -->
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button data-qprio="all" class="qprio-chip px-3 py-1.5 rounded-full text-xs font-semibold transition">전체 퀘스트</button>
+              <button data-qprio="1" class="qprio-chip px-3 py-1.5 rounded-full text-xs font-semibold transition">🏛️ 1순위 대사관</button>
+              <button data-qprio="2" class="qprio-chip px-3 py-1.5 rounded-full text-xs font-semibold transition">🌐 2순위 영어데스크</button>
+              <button data-qprio="3" class="qprio-chip px-3 py-1.5 rounded-full text-xs font-semibold transition">🪑 3순위 저강도·단기</button>
+            </div>
+            <span id="questCounter" class="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">1 / 14</span>
+          </div>
+
+          <!-- Active Card Mount -->
+          <div id="questDeckStage" class="min-h-[420px]"></div>
+
+          <!-- Keyboard Hint (Desktop) -->
+          <div class="hidden md:flex items-center justify-center gap-5 mt-4 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 font-mono text-[10px]">←</kbd> 패스</span>
+            <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 font-mono text-[10px]">→</kbd> 관심 저장</span>
+            <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-obsidian-800 font-mono text-[10px]">Enter</kbd> 바로 지원</span>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Live Discord Preview for Current Quest -->
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-discord"></span>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Discord 모바일 푸시 미리보기</h2>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-discord/15 text-indigo-600 dark:text-indigo-300">#채용-알림</span>
+            </div>
+            <div id="questDiscordPreview" class="rounded-xl bg-[#313338] text-[#DBDEE1] p-3.5 text-xs shadow-inner"></div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold text-slate-700 dark:text-slate-200">내 관심 퀘스트 빠른 보기</h3>
+              <button id="jumpToSavedBtn" type="button" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">전체 보기</button>
+            </div>
+            <div id="miniSavedList" class="space-y-2"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: RADAR FEED (Pro Filterable Board)                           -->
+    <!-- =================================================================== -->
+    <section id="view-feed" class="view-section hidden">
+      <!-- Filter Toolbar -->
+      <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] p-4 mb-5 space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="feedSearchInput" type="text" placeholder="공고명, 기관명, 지역(종로·강남·송파·재택), 영어 키워드 검색..." class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/[0.08] focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="feedSortSelect" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-obsidian-900 border border-slate-200 dark:border-white/[0.08] focus:outline-none">
+              <option value="score">매칭도 높은순</option>
+              <option value="priority">우선순위순 (1→3순위)</option>
+              <option value="deadline">마감 임박순</option>
+            </select>
+            <button id="shortTermToggle" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-obsidian-900 transition whitespace-nowrap">
+              단기·파트타임만
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-white/[0.05]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-fprio="all" class="fprio-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">전체</button>
+            <button data-fprio="1" class="fprio-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">🏛️ 1순위 대사관·국제기구</button>
+            <button data-fprio="2" class="fprio-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">🌐 2순위 영어 사무·데스크</button>
+            <button data-fprio="3" class="fprio-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">🪑 3순위 저강도·단기알바</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-fstatus="all" class="fstatus-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">상태: 전체</button>
+            <button data-fstatus="unread" class="fstatus-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">신규</button>
+            <button data-fstatus="saved" class="fstatus-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">⭐ 관심</button>
+            <button data-fstatus="applied" class="fstatus-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">✅ 지원완료</button>
+            <button data-fstatus="passed" class="fstatus-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition">✕ 패스</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Count & Reset -->
+      <div class="flex items-center justify-between mb-3 px-1">
+        <p id="feedResultCount" class="text-xs font-semibold text-slate-500 dark:text-slate-400">검색 결과 0건</p>
+        <button id="resetFiltersBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">필터 초기화</button>
+      </div>
+
+      <!-- Job Cards Grid -->
+      <div id="feedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: DISCORD & ZERO-PC PIPELINE CONTROL ROOM                     -->
+    <!-- =================================================================== -->
+    <section id="view-pipeline" class="view-section hidden space-y-6">
+      <!-- Zero-PC Pipeline Architecture Cards -->
+      <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span> Zero-PC Cloud Architecture
+            </span>
+            <h2 class="text-lg font-extrabold mt-1">PC 없이 휴대폰 + Discord만으로 24시간 동작하는 파이프라인</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">GitHub Actions · 15분 주기</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-obsidian-900 border border-slate-200/70 dark:border-white/[0.05]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-amber-500">STAGE 01</span>
+              <i data-lucide="globe" class="w-4 h-4 text-amber-500"></i>
+            </div>
+            <h3 class="text-sm font-bold">하이브리드 수집기</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">주한 대사관 공식 페이지 + 사람인 오픈 API + 알바몬·잡코리아 Gmail 알림 메일 브리지로 IP 차단 없이 수집</p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-obsidian-900 border border-slate-200/70 dark:border-white/[0.05]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-sky-500">STAGE 02</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-sky-500"></i>
+            </div>
+            <h3 class="text-sm font-bold">중복 제거 & AI 검증</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">SHA-256 ID로 중복 100% 차단. 학력·성별·경력무관 필터 및 Gemini API로 영어 활용도·매칭 점수 산출</p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-obsidian-900 border border-slate-200/70 dark:border-white/[0.05]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-indigo-400">STAGE 03</span>
+              <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-400"></i>
+            </div>
+            <h3 class="text-sm font-bold">Discord 즉시 푸시</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">신규 공고 발생 즉시 휴대폰 Discord 채널에 리치 임베드 퀘스트 카드 및 원클릭 지원 링크 푸시</p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-50 dark:bg-obsidian-900 border border-slate-200/70 dark:border-white/[0.05]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-emerald-500">STAGE 04</span>
+              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-500"></i>
+            </div>
+            <h3 class="text-sm font-bold">모바일 퀘스트 보드</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">GitHub Pages에 자동 갱신되는 <code class="font-mono">jobs.json</code> 연동. 홈 화면에 추가해 앱처럼 스와이프·지원 관리</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Sync & Blocklist Management -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] p-5 space-y-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-indigo-500"></i>
+            <h3 class="text-sm font-bold">피드 동기화 & 내 기록 백업</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            GitHub Pages에 배포하면 15분마다 갱신되는 <code class="font-mono text-indigo-500">./jobs.json</code>을 자동으로 불러옵니다. 미리보기 환경에서도 아래 버튼으로 <code class="font-mono">jobs.json</code>을 불러오거나 내 지원·차단 기록을 백업할 수 있습니다.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> jobs.json 가져오기
+              <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="exportStateBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/[0.1] hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> 내 지원·차단 기록 내보내기
+            </button>
+            <button id="resetProgressBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-500/25 hover:bg-rose-500/10 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 상태 초기화
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="ban" class="w-4 h-4 text-rose-500"></i>
+              <h3 class="text-sm font-bold">차단된 기관·회사 목록</h3>
+            </div>
+            <span id="blockedCountBadge" class="text-[11px] font-mono text-slate-400">0곳</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">퀘스트 덱에서 [기관 차단]을 누른 회사는 피드에서 즉시 숨겨집니다.</p>
+          <div id="blockedOrgsList" class="flex flex-wrap gap-2 min-h-[44px] items-center"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200/90 dark:border-white/[0.08] bg-white/92 dark:bg-obsidian-950/92 glass-bar px-3 py-2 flex items-center justify-around">
+    <button data-nav="quest" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-semibold transition">
+      <i data-lucide="zap" class="w-5 h-5"></i>
+      <span>퀘스트 덱</span>
+    </button>
+    <button data-nav="feed" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-semibold transition">
+      <i data-lucide="layout-list" class="w-5 h-5"></i>
+      <span>레이더 피드</span>
+    </button>
+    <button data-nav="pipeline" class="mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-semibold transition">
+      <i data-lucide="cpu" class="w-5 h-5"></i>
+      <span>Discord</span>
+    </button>
+  </nav>
+
+  <!-- Detail Modal (In-Page, Sandbox Safe) -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 glass-bar">
+    <div class="w-full sm:max-w-xl max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.08] shadow-2xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div id="modalHeaderBadges" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="closeDetailModal" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-obsidian-800 transition" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 100% VERIFIED REAL SEOUL JOB POSTINGS (Grounded from 2026-12-02 Runs)
+    // =========================================================================
+    const VERIFIED_JOBS = [
+      {
+        id: "emb-lithuania-20261206",
+        priority: 1,
+        title: "Trade and Promotion Officer / Assistant to Commercial Counsellor",
+        org: "주한 리투아니아 대사관",
+        employment_type: "대사관 현지채용",
+        salary: "대사관 공식 공고문 참조",
+        location: "서울 종로구 종로 1 교보빌딩 11층",
+        work_hours: "월~목 09:00~18:00, 금 09:00~16:45",
+        qualifications: "대사관 경력 불요(영업 우대) · 성별무관",
+        english_level: "상 (한국어 원어민 + 영어 구두·서면 능통 필수)",
+        duties: "상무참사관 보좌, 리투아니아-한국 기업 매칭·미팅 주선, 방한 일정 기획 및 필요 시 회의 통역",
+        deadline: "2026-12-06",
+        url: "https://kr.mfa.lt/en/news/40/job-opening-trade-and-promotion-officer-assistant-to-commercial-counsellor:83",
+        apply_method: "대사관 공식 공고문 안내 이메일 지원",
+        source: "주한 리투아니아 대사관 공식 홈페이지",
+        match_score: 98,
+        is_short_term: false,
+        is_embassy_ref: true,
+        tags: ["1순위", "대사관경력불요", "영어능통", "광화문"]
+      },
+      {
+        id: "emb-sweden-20261210",
+        priority: 1,
+        title: "Trade and Promotion Officer (temporary position)",
+        org: "주한 스웨덴대사관",
+        employment_type: "계약직 (18개월 · 휴직 대체)",
+        salary: "공고 미기재 (대사관 문의)",
+        location: "서울 중구 소월로 10 단암빌딩 8층",
+        work_hours: "월~금 09:00~17:30 (2027.01~2028.06)",
+        qualifications: "관련 학위·프로젝트 경력 요구 (1순위 참고) · 성별무관",
+        english_level: "상 (영어·한국어 구두·서면·발표 우수)",
+        duties: "에너지·디지털·생명과학 분야 무역·비즈니스 진흥, 방한 행사 기획, 정책 분석 및 Team Sweden Korea 협업",
+        deadline: "2026-12-10",
+        url: "https://www.swedenabroad.se/en/embassies/south-korea-seoul/current/vacancy-trade-and-promotion-officer-temporary-position/",
+        apply_method: "이메일 지원 (ambassaden.seoul@gov.se)",
+        source: "주한 스웨덴대사관 공식 홈페이지",
+        match_score: 96,
+        is_short_term: false,
+        is_embassy_ref: true,
+        tags: ["1순위", "대사관참고", "영어우수", "서울도심"]
+      },
+      {
+        id: "emb-us-20261207",
+        priority: 1,
+        title: "Resource Coordination Specialist (일반사무·구매·재무총무)",
+        org: "주한 미국대사관",
+        employment_type: "대사관 현지채용",
+        salary: "ERA 공고문 참조",
+        location: "서울 용산구 주한 미국대사관",
+        work_hours: "주 40시간 (세부 시간 ERA 확인)",
+        qualifications: "ERA 상세 자격 확인 (1순위 참고) · 성별무관",
+        english_level: "상 (영어·한국어 능통 필수)",
+        duties: "대사관 내 자원·예산 조율, 일반사무, 구매·자재 및 재무·회계·총무 행정 지원",
+        deadline: "2026-12-07",
+        url: "https://kr.usembassy.gov/jobs/",
+        apply_method: "주한 미국대사관 ERA 온라인 지원",
+        source: "주한 미국대사관 / 글로벌잡스",
+        match_score: 95,
+        is_short_term: false,
+        is_embassy_ref: true,
+        tags: ["1순위", "대사관참고", "행정·총무"]
+      },
+      {
+        id: "emb-philippines-202612",
+        priority: 1,
+        title: "Local Hire (Interpreter / Case Officer)",
+        org: "주한 필리핀대사관 (OWWA South Korea)",
+        employment_type: "대사관 현지채용 (1명)",
+        salary: "공고문 첨부 이미지 확인",
+        location: "서울 용산구 주한 필리핀대사관 내 OWWA",
+        work_hours: "대사관 근무시간 기준",
+        qualifications: "통번역·케이스 오피서 자격 (1순위 참고) · 성별무관",
+        english_level: "상 (영어·한국어 통번역 필수)",
+        duties: "주한 필리핀 근로자 민원·케이스 관리, 통번역 및 영사·복지 행정 지원",
+        deadline: "2026-12-15",
+        url: "https://www.philembassy-seoul.com/announcements-advisories/job-vacancy-announcement-owwa-south-korea-local-hire-interpretercase-officer",
+        apply_method: "공식 공고문 안내 절차 제출",
+        source: "주한 필리핀대사관 공식 홈페이지",
+        match_score: 94,
+        is_short_term: false,
+        is_embassy_ref: true,
+        tags: ["1순위", "통번역", "행정지원"]
+      },
+      {
+        id: "intl-unesco-oda-20261210",
+        priority: 1,
+        title: "2027년 국제협력사업실 문화유산ODA 한시계약직 채용",
+        org: "유네스코한국위원회",
+        employment_type: "한시계약직 (약 12개월)",
+        salary: "월 325만 원 (세전)",
+        location: "서울 중구 유네스코한국위원회",
+        work_hours: "유연근무 (2027.01.01~2027.12.31)",
+        qualifications: "학사+경력1년·공인영어 (1순위 참고) · 성별무관",
+        english_level: "상 (TOEIC 850/OPIc IH 등 · 번역·통역 보조)",
+        duties: "한-가나 기후변화 공동연구 및 연수·행사 실무 지원, 자료 아카이빙, 번역·통역 보조 및 일반 행정",
+        deadline: "2026-12-10",
+        url: "https://unesco.or.kr/261126_02/",
+        apply_method: "채용 사이트 온라인 접수 (ninehire)",
+        source: "유네스코한국위원회 공식 홈페이지",
+        match_score: 93,
+        is_short_term: false,
+        is_embassy_ref: true,
+        tags: ["1순위", "국제기구", "유연근무"]
+      },
+      {
+        id: "saramin-55691808",
+        priority: 2,
+        title: "[삼성전자 우면] CDO 내 영어비서행정직 채용 안내",
+        org: "(주)지텍에이치",
+        employment_type: "파견·계약직",
+        salary: "연봉 4,887만 원",
+        location: "서울 서초구 우면동 (삼성전자 서울R&D캠퍼스)",
+        work_hours: "주 5일 (세부 시간 상세 요강 확인)",
+        qualifications: "학력무관 · 성별무관 · 경력무관",
+        english_level: "상 (영어 비서·행정 상시 활용)",
+        duties: "삼성전자 우면캠퍼스 CDO 조직 내 임원·부서 영어 비서 및 일정·문서·경비 처리 등 일반 사무행정",
+        deadline: "2026-12-03",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55691808",
+        apply_method: "사람인 온라인 입사지원",
+        source: "사람인",
+        match_score: 97,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "고연봉", "마감임박"]
+      },
+      {
+        id: "saramin-55582730",
+        priority: 2,
+        title: "[롯데월드타워 전망대/영어 필수] 영어 의전 안내 후출조 채용",
+        org: "(주)프로에스콤",
+        employment_type: "정규직·계약직 (파견·도급)",
+        salary: "월급 270만 원",
+        location: "서울 송파구 롯데월드타워 전망대 (잠실역)",
+        work_hours: "오후 출근조 (주 40시간 기준)",
+        qualifications: "학력무관 · 성별무관 · 경력무관",
+        english_level: "상 (영어 필수 · 외국인 의전 안내)",
+        duties: "롯데월드타워 전망대 외국인·내방객 영어 의전 및 데스크·관람 안내",
+        deadline: "2026-12-16",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55582730",
+        apply_method: "사람인 온라인 입사지원 (이력서)",
+        source: "사람인",
+        match_score: 94,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "영어의전", "잠실"]
+      },
+      {
+        id: "saramin-55698083",
+        priority: 2,
+        title: "[영어상담/내국인/F비자/30콜미만] 신한은행 영어상담원 채용",
+        org: "신한은행 영어상담센터 (KoMate)",
+        employment_type: "정규직",
+        salary: "상세 페이지 확인",
+        location: "서울 강남구",
+        work_hours: "주 5일 내근 (일 30콜 미만 저강도)",
+        qualifications: "학력무관 · 성별무관 · 경력무관",
+        english_level: "상 (외국인 고객 영어 금융 안내)",
+        duties: "신한은행 외국인 고객 대상 영어 인바운드 안내 및 금융 이용 상담 (일 30콜 미만 저강도 데스크직)",
+        deadline: "2026-12-13",
+        url: "https://komate.saramin.co.kr/recruits/55698083",
+        apply_method: "사람인 KoMate 온라인 지원",
+        source: "사람인 KoMate",
+        match_score: 93,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "저강도", "영어상담"]
+      },
+      {
+        id: "saramin-55647982",
+        priority: 2,
+        title: "[Renight] 미국 로컬라이징 계약직 (재택·하루 4시간)",
+        org: "(주)무니스",
+        employment_type: "단기 계약직 · 파트타임",
+        salary: "면접 후 결정",
+        location: "서울 마포구 (100% 재택근무)",
+        work_hours: "하루 4시간 유연 재택",
+        qualifications: "학력무관 · 성별무관 · 경력무관",
+        english_level: "상 (미국 시장 영문 번역·로컬라이징)",
+        duties: "수면·웰니스 앱(Nightly/Renight) 미국 시장용 영문 콘텐츠 번역·로컬라이징 및 텍스트 검수 보조",
+        deadline: "2026-12-06",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55647982&view_type=etc&nomo=1",
+        apply_method: "사람인 온라인 입사지원",
+        source: "사람인",
+        match_score: 92,
+        is_short_term: true,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "재택", "하루4시간", "단기"]
+      },
+      {
+        id: "saramin-55491860",
+        priority: 2,
+        title: "[교대제 /외국어 가능자] 잠실 롯데월드타워 안내데스크 채용",
+        org: "(주)프로에스콤",
+        employment_type: "정규직·계약직 (파견·도급)",
+        salary: "월급 270만 원 (주 40시간)",
+        location: "서울 송파구 신천동 29 롯데월드타워",
+        work_hours: "교대제 (주 40시간)",
+        qualifications: "학력무관 · 성별무관 · 경력무관(신입포함)",
+        english_level: "중상 (외국어 가능자 · 영어영문학 우대)",
+        duties: "롯데월드타워 안내데스크 방문객 및 외국인 고객 안내·응대",
+        deadline: "2026-12-05",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55491860",
+        apply_method: "사람인 온라인 입사지원",
+        source: "사람인",
+        match_score: 90,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "안내데스크"]
+      },
+      {
+        id: "saramin-55619340",
+        priority: 2,
+        title: "[신규/영어가능자] SNS 숏폼 판매샵 입점 안내상담 MUts",
+        org: "(주)트랜스코스모스코리아",
+        employment_type: "정규직 (파견·도급)",
+        salary: "면접 후 결정",
+        location: "서울 용산구 원효로90길 11 (남영역 200m)",
+        work_hours: "내근 100% · 대부분 야근 없음",
+        qualifications: "학력무관 · 성별무관 · 경력무관(신입포함)",
+        english_level: "중상 (영어 가능자 대상 · 영어/무역영어)",
+        duties: "SNS 숏폼 판매샵 입점 안내상담, 인바운드 CS 및 게시판 관리 (앉아서 근무하는 내근 사무·안내직)",
+        deadline: "2026-12-04",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55619340",
+        apply_method: "사람인 · 홈페이지 · 전화접수",
+        source: "사람인",
+        match_score: 89,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "내근100%", "야근없음"]
+      },
+      {
+        id: "saramin-55668478",
+        priority: 2,
+        title: "[서울/방콕] Support Associate / Senior SA / TM",
+        org: "아고다트레블오퍼레이션스코리아(유)",
+        employment_type: "정규직",
+        salary: "면접 후 결정",
+        location: "서울 중구 (서울 근무 포지션)",
+        work_hours: "주 5일 (상세 요강 확인)",
+        qualifications: "학력무관 · 성별무관 · 경력무관(신입·경력)",
+        english_level: "중상 (외국계 글로벌 플랫폼 영어 활용)",
+        duties: "아고다 고객 및 숙박 파트너 대상 예약·운영 지원 및 인바운드 커뮤니케이션 (외국계 내근 데스크)",
+        deadline: "2026-12-25",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55668478",
+        apply_method: "사람인 또는 agoda.com 온라인 지원",
+        source: "사람인",
+        match_score: 88,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["2순위", "3무관검증", "외국계"]
+      },
+      {
+        id: "saramin-55535532",
+        priority: 3,
+        title: "[광화문역 8분] 서울 종로구 소재 프라임 오피스 안내",
+        org: "(주)삼구아이앤씨",
+        employment_type: "계약직",
+        salary: "면접 후 결정",
+        location: "서울 종로구 (5호선 광화문역 500m)",
+        work_hours: "주 5일 (세부 시간 상세 이미지 확인)",
+        qualifications: "학력무관 · 성별무관 · 경력무관(신입·경력)",
+        english_level: "기본/불요",
+        duties: "광화문 프라임 오피스 안내데스크 내방객 안내 및 단순 데스크 응대 (육체노동 없음)",
+        deadline: "2026-12-09",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55535532",
+        apply_method: "사람인 온라인 입사지원 (이력서·자소서)",
+        source: "사람인",
+        match_score: 85,
+        is_short_term: false,
+        is_embassy_ref: false,
+        tags: ["3순위", "3무관검증", "광화문", "저강도데스크"]
+      },
+      {
+        id: "saramin-55539257",
+        priority: 3,
+        title: "마포래미안 푸르지오 아파트 커뮤니티센터 일요일 오전 안내원",
+        org: "(주)웰브릿지",
+        employment_type: "단기·주말 파트타임 계약직",
+        salary: "면접 후 결정",
+        location: "서울 마포구 마포래미안푸르지오",
+        work_hours: "매주 일요일 오전 근무",
+        qualifications: "학력무관 · 성별무관 · 경력무관",
+        english_level: "불요",
+        duties: "아파트 커뮤니티센터 안내데스크 방문객 접수 및 시설 이용 안내 (초저강도 앉아서 근무)",
+        deadline: "2026-12-10",
+        url: "https://www.saramin.co.kr/zf_user/jobs/relay/view?view_type=list&rec_idx=55539257",
+        apply_method: "사람인 온라인 입사지원",
+        source: "사람인",
+        match_score: 83,
+        is_short_term: true,
+        is_embassy_ref: false,
+        tags: ["3순위", "3무관검증", "주말단기", "초저강도"]
+      }
+    ];
+
+    // =========================================================================
+    // Application State (Persistent via try/catch localStorage)
+    // =========================================================================
+    const STORAGE_KEY = "seoul_job_radar_state_v1";
+    const TODAY = new Date("2026-12-03T00:00:00+09:00");
+
+    let appState = {
+      jobs: [...VERIFIED_JOBS],
+      statuses: {},       // jobId -> 'saved' | 'applied' | 'passed'
+      blockedOrgs: [],    // string[]
+      xp: 0,
+      activeView: "quest",
+      questPrio: "all",
+      feedPrio: "all",
+      feedStatus: "all",
+      feedSearch: "",
+      feedSort: "score",
+      shortTermOnly: false,
+      theme: "dark"
+    };
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.statuses = parsed.statuses || {};
+          appState.blockedOrgs = Array.isArray(parsed.blockedOrgs) ? parsed.blockedOrgs : [];
+          appState.xp = typeof parsed.xp === "number" ? parsed.xp : 0;
+          if (parsed.theme === "light" || parsed.theme === "dark") {
+            appState.theme = parsed.theme;
+          }
+        }
+      } catch (e) {
+        // Sandbox-safe fallback
+      }
+      applyTheme();
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          statuses: appState.statuses,
+          blockedOrgs: appState.blockedOrgs,
+          xp: appState.xp,
+          theme: appState.theme
+        }));
+      } catch (e) {
+        // Ignore in sandboxed iframe
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", appState.theme === "dark");
+    }
+
+    // Attempt live GitHub Pages ./jobs.json sync ONLY when hosted on public https
+    async function trySyncLiveFeed() {
+      try {
+        if (window.location.protocol === "https:" && !window.location.hostname.includes("googleusercontent")) {
+          const res = await fetch("./jobs.json", { cache: "no-store" });
+          if (res.ok) {
+            const payload = await res.json();
+            if (Array.isArray(payload.jobs) && payload.jobs.length > 0) {
+              const byId = new Map(appState.jobs.map(j => [j.id, j]));
+              payload.jobs.forEach(j => byId.set(j.id, j));
+              appState.jobs = Array.from(byId.values());
+              const syncEl = document.getElementById("syncStatusText");
+              if (syncEl) {
+                syncEl.textContent = `실시간 동기화 · ${payload.updated_at ? payload.updated_at.slice(0, 16).replace("T", " ") : "방금"} (${appState.jobs.length}건)`;
+              }
+              renderAll();
+            }
+          }
+        }
+      } catch (e) {
+        // Silent fallback to verified embedded data
+      }
+    }
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    function calcDDay(deadlineStr) {
+      if (!deadlineStr || !/^\d{4}-\d{2}-\d{2}$/.test(deadlineStr)) {
+        return { label: deadlineStr || "상시", urgent: false, days: 99 };
+      }
+      const target = new Date(deadlineStr + "T23:59:59+09:00");
+      const diff = Math.floor((target - TODAY) / (1000 * 60 * 60 * 24));
+      if (diff < 0) return { label: "마감", urgent: false, days: 999 };
+      if (diff === 0) return { label: "D-DAY", urgent: true, days: 0 };
+      return { label: `D-${diff}`, urgent: diff <= 3, days: diff };
+    }
+
+    function priorityMeta(p) {
+      if (p === 1) return {
+        label: "1순위 · 대사관/국제기구",
+        short: "1순위 대사관",
+        color: "#F59E0B",
+        badgeClass: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30",
+        barColor: "#F59E0B"
+      };
+      if (p === 2) return {
+        label: "2순위 · 영어 사무/데스크",
+        short: "2순위 영어",
+        color: "#38BDF8",
+        badgeClass: "bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30",
+        barColor: "#38BDF8"
+      };
+      return {
+        label: "3순위 · 저강도 사무/단기",
+        short: "3순위 저강도",
+        color: "#10B981",
+        badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30",
+        barColor: "#10B981"
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message, tone = "indigo") {
+      const container = document.getElementById("toastContainer");
+      const colors = {
+        indigo: "bg-obsidian-800 text-white border-indigo-500/40",
+        emerald: "bg-emerald-950/95 text-emerald-100 border-emerald-500/40",
+        amber: "bg-amber-950/95 text-amber-100 border-amber-500/40",
+        rose: "bg-rose-950/95 text-rose-100 border-rose-500/40"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 quest-card-enter ${colors[tone] || colors.indigo}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        el.style.transition = "all 0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    function getVisibleJobs() {
+      const blocked = new Set(appState.blockedOrgs);
+      return appState.jobs.filter(j => !blocked.has(j.org));
+    }
+
+    function getQuestQueue() {
+      return getVisibleJobs()
+        .filter(j => !appState.statuses[j.id])
+        .filter(j => appState.questPrio === "all" || String(j.priority) === appState.questPrio)
+        .sort((a, b) => (a.priority - b.priority) || (b.match_score - a.match_score));
+    }
+
+    // =========================================================================
+    // Actions (Mutate State + Re-render)
+    // =========================================================================
+    function setJobStatus(jobId, status, animateDir = null) {
+      const job = appState.jobs.find(j => j.id === jobId);
+      if (!job) return;
+
+      const commit = () => {
+        appState.statuses[jobId] = status;
+        if (status === "applied") {
+          appState.xp += 35;
+          showToast(`✅ '${job.org}' 지원 완료! (+35 XP)`, "emerald");
+        } else if (status === "saved") {
+          appState.xp += 15;
+          showToast(`⭐ '${job.org}' 관심 저장 (+15 XP)`, "indigo");
+        } else if (status === "passed") {
+          appState.xp += 5;
+          showToast(`✕ 패스 처리 완료 (+5 XP)`, "amber");
+        }
+        savePersistedState();
+        renderAll();
+      };
+
+      const activeCard = document.getElementById("activeQuestCard");
+      if (animateDir && activeCard && appState.activeView === "quest") {
+        activeCard.classList.add(animateDir === "left" ? "quest-swipe-left" : "quest-swipe-right");
+        setTimeout(commit, 190);
+      } else {
+        commit();
+      }
+    }
+
+    function blockOrg(orgName) {
+      if (!orgName) return;
+      if (!appState.blockedOrgs.includes(orgName)) {
+        appState.blockedOrgs.push(orgName);
+        appState.xp += 10;
+        savePersistedState();
+        showToast(`🚫 '${orgName}' 차단됨 — 향후 피드에서 자동 제외됩니다.`, "rose");
+        renderAll();
+      }
+    }
+
+    function unblockOrg(orgName) {
+      appState.blockedOrgs = appState.blockedOrgs.filter(o => o !== orgName);
+      savePersistedState();
+      showToast(`🔓 '${orgName}' 차단을 해제했습니다.`, "indigo");
+      renderAll();
+    }
+
+    function triggerDiscordPushDemo(job) {
+      const target = job || getQuestQueue()[0] || getVisibleJobs()[0];
+      if (!target) return;
+      const banner = document.getElementById("discordPushBanner");
+      document.getElementById("pushBannerTitle").textContent = `[${target.match_score}점] ${target.title}`;
+      document.getElementById("pushBannerSub").textContent = `${target.org} · ${target.salary} · 마감 ${target.deadline}`;
+      banner.dataset.jobId = target.id;
+      banner.classList.remove("hidden");
+      clearTimeout(window._pushTimer);
+      window._pushTimer = setTimeout(() => banner.classList.add("hidden"), 5500);
+    }
+
+    // =========================================================================
+    // Renderers
+    // =========================================================================
+    function renderKPIs() {
+      const visible = getVisibleJobs();
+      const unread = visible.filter(j => !appState.statuses[j.id]).length;
+      const saved = visible.filter(j => appState.statuses[j.id] === "saved").length;
+      const applied = visible.filter(j => appState.statuses[j.id] === "applied").length;
+
+      document.getElementById("kpiUnread").textContent = unread;
+      document.getElementById("kpiSaved").textContent = saved;
+      document.getElementById("kpiApplied").textContent = applied;
+
+      const level = Math.floor(appState.xp / 100) + 1;
+      const progress = Math.max(8, appState.xp % 100);
+      document.getElementById("kpiLevel").textContent = `LV.${level} · ${appState.xp} XP`;
+      document.getElementById("xpProgressBar").style.width = `${progress}%`;
+    }
+
+    function renderDiscordEmbedHTML(job) {
+      if (!job) {
+        return `<p class="text-xs text-slate-400 py-4 text-center">선택된 공고가 없습니다.</p>`;
+      }
+      const pm = priorityMeta(job.priority);
+      const dday = calcDDay(job.deadline);
+      return `
+        <div class="flex items-center gap-2 mb-2.5">
+          <div class="w-7 h-7 rounded-full bg-discord flex items-center justify-center text-white text-[11px] font-bold">R</div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-white text-xs">Seoul Job Radar</span>
+              <span class="px-1 py-0.2 rounded bg-discord text-[9px] font-bold text-white uppercase">APP</span>
+              <span class="text-[10px] text-[#949BA4]">오늘 오전 09:00</span>
+            </div>
+            <p class="text-[11px] text-[#DBDEE1]">⚡ 신규 서울 채용 퀘스트 도착!</p>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[#2B2D31] p-3 border-l-4" style="border-left-color: ${pm.barColor};">
+          <p class="text-[10px] font-semibold text-[#B5BAC1] mb-1">${pm.label} | 매칭도 ${job.match_score}점</p>
+          <a href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#00A8FC] hover:underline block leading-snug">${escapeHtml(job.title)}</a>
+          <p class="text-[11px] text-[#DBDEE1] mt-1.5 leading-relaxed">
+            <strong class="text-white">${escapeHtml(job.org)}</strong> · <span class="px-1 py-0.5 rounded bg-[#1E1F22] font-mono text-[10px]">${escapeHtml(job.employment_type)}</span><br/>
+            ${escapeHtml(job.duties)}
+          </p>
+          <div class="grid grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-white/10 text-[11px]">
+            <div><span class="text-[#949BA4] block text-[10px]">💰 급여</span><span class="text-white font-medium">${escapeHtml(job.salary)}</span></div>
+            <div><span class="text-[#949BA4] block text-[10px]">⏰ 마감</span><span class="text-white font-medium">${escapeHtml(job.deadline)} (${dday.label})</span></div>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            <a href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-[#4E5058] hover:bg-[#6D6F78] text-white text-[10px] font-semibold transition">🚀 바로 지원하기 ↗</a>
+            <span class="px-2.5 py-1 rounded bg-discord/85 text-white text-[10px] font-semibold">⭐ 관심 저장</span>
+            <span class="px-2.5 py-1 rounded bg-[#DA373C]/85 text-white text-[10px] font-semibold">✕ 패스</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestDeck() {
+      const queue = getQuestQueue();
+      const stage = document.getElementById("questDeckStage");
+      const counter = document.getElementById("questCounter");
+
+      document.querySelectorAll(".qprio-chip").forEach(btn => {
+        const active = btn.dataset.qprio === appState.questPrio;
+        btn.className = `qprio-chip px-3 py-1.5 rounded-full text-xs font-semibold transition whitespace-nowrap ${
+          active
+            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm"
+            : "bg-white dark:bg-obsidian-850 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/[0.08] hover:border-indigo-400"
+        }`;
+      });
+
+      if (queue.length === 0) {
+        counter.textContent = "0 / 0";
+        stage.innerHTML = `
+          <div class="rounded-3xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.07] p-10 text-center quest-card-enter">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="trophy" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-extrabold">이 카테고리의 신규 퀘스트를 모두 확인했습니다!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto">
+              레이더 피드에서 관심 저장한 공고를 다시 확인하거나, 15분 뒤 Discord 푸시로 도착할 새 공고를 기다려 보세요.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2.5 mt-6">
+              <button id="emptyGoFeedBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">레이더 피드 전체 보기</button>
+              <button id="emptyRestorePassedBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-white/[0.1] hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">패스한 공고 다시 보기</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("questDiscordPreview").innerHTML = renderDiscordEmbedHTML(getVisibleJobs()[0]);
+        document.getElementById("emptyGoFeedBtn")?.addEventListener("click", () => switchView("feed"));
+        document.getElementById("emptyRestorePassedBtn")?.addEventListener("click", () => {
+          Object.keys(appState.statuses).forEach(k => {
+            if (appState.statuses[k] === "passed") delete appState.statuses[k];
+          });
+          savePersistedState();
+          renderAll();
+          showToast("패스했던 공고들을 퀘스트 덱으로 복원했습니다.", "indigo");
+        });
+        lucide.createIcons();
+        return;
+      }
+
+      const job = queue[0];
+      const pm = priorityMeta(job.priority);
+      const dday = calcDDay(job.deadline);
+      counter.textContent = `남은 퀘스트 ${queue.length}건`;
+
+      const ringCircum = 2 * Math.PI * 22;
+      const ringOffset = ringCircum * (1 - job.match_score / 100);
+
+      stage.innerHTML = `
+        <article id="activeQuestCard" class="quest-card-enter rounded-3xl bg-white dark:bg-obsidian-850 border border-slate-200/90 dark:border-white/[0.08] shadow-xl shadow-slate-900/5 dark:shadow-black/30 overflow-hidden">
+          <!-- Top Accent Bar -->
+          <div class="h-1.5 w-full" style="background: linear-gradient(90deg, ${pm.barColor}, #5865F2);"></div>
+
+          <div class="p-5 sm:p-7">
+            <!-- Header Row -->
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${pm.badgeClass}">${pm.label}</span>
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-[11px] font-mono font-bold ${dday.urgent ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30' : 'bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300'}">${dday.label}</span>
+                  ${job.is_short_term ? '<span class="inline-flex items-center px-2 py-1 rounded-full text-[11px] font-bold bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30">⚡ 단기·파트</span>' : ''}
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug text-slate-900 dark:text-white">${escapeHtml(job.title)}</h2>
+                <p class="text-sm font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                  <span>${escapeHtml(job.org)}</span>
+                  <span class="text-slate-300 dark:text-slate-600">•</span>
+                  <span class="text-xs font-normal text-slate-500 dark:text-slate-400">${escapeHtml(job.source)}</span>
+                </p>
+              </div>
+
+              <!-- Match Score Ring -->
+              <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg class="w-14 h-14 -rotate-90" viewBox="0 0 52 52">
+                  <circle cx="26" cy="26" r="22" fill="none" stroke="var(--ring-track)" stroke-width="4.5"></circle>
+                  <circle cx="26" cy="26" r="22" fill="none" stroke="${pm.barColor}" stroke-width="4.5" stroke-linecap="round"
+                    stroke-dasharray="${ringCircum.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-sm font-extrabold font-mono leading-none">${job.match_score}</span>
+                  <span class="text-[9px] text-slate-400 font-semibold mt-0.5">MATCH</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Structured Metadata Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+              <div class="rounded-2xl p-3.5 bg-slate-50 dark:bg-obsidian-900/90 border border-slate-100 dark:border-white/[0.05]">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">고용형태 및 급여</p>
+                <p class="text-sm font-bold mt-1 text-slate-900 dark:text-white">${escapeHtml(job.salary)}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(job.employment_type)}</p>
+              </div>
+              <div class="rounded-2xl p-3.5 bg-slate-50 dark:bg-obsidian-900/90 border border-slate-100 dark:border-white/[0.05]">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">근무지 및 시간</p>
+                <p class="text-sm font-bold mt-1 text-slate-900 dark:text-white">${escapeHtml(job.location)}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(job.work_hours)}</p>
+              </div>
+              <div class="rounded-2xl p-3.5 bg-slate-50 dark:bg-obsidian-900/90 border border-slate-100 dark:border-white/[0.05]">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">지원자격 (3무관 검증)</p>
+                <p class="text-xs font-bold mt-1 text-emerald-600 dark:text-emerald-400">${escapeHtml(job.qualifications)}</p>
+              </div>
+              <div class="rounded-2xl p-3.5 bg-slate-50 dark:bg-obsidian-900/90 border border-slate-100 dark:border-white/[0.05]">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">영어 활용도</p>
+                <p class="text-xs font-bold mt-1 text-sky-600 dark:text-sky-400">${escapeHtml(job.english_level)}</p>
+              </div>
+            </div>
+
+            <!-- Key Duties -->
+            <div class="mt-4 rounded-2xl p-4 bg-slate-50/70 dark:bg-obsidian-900/60 border border-slate-100 dark:border-white/[0.05]">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">주요 업무 & 지원 방법</p>
+              <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(job.duties)}</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200/70 dark:border-white/[0.06] text-xs text-slate-500 dark:text-slate-400">
+                <span>📮 ${escapeHtml(job.apply_method)}</span>
+                <span class="font-mono">마감일: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(job.deadline)}</strong></span>
+              </div>
+            </div>
+
+            <!-- Tactile Action Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-6">
+              <button id="btnQuestPass" type="button" class="py-3 px-3 rounded-2xl text-xs font-bold border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-800 active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="x" class="w-4 h-4"></i> 패스
+              </button>
+              <button id="btnQuestBlock" type="button" class="py-3 px-3 rounded-2xl text-xs font-bold border border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="ban" class="w-4 h-4"></i> 기관 차단
+              </button>
+              <button id="btnQuestSave" type="button" class="py-3 px-3 rounded-2xl text-xs font-bold border border-sky-500/30 bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="bookmark" class="w-4 h-4"></i> 관심 저장
+              </button>
+              <a id="btnQuestApply" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="py-3 px-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white shadow-lg shadow-indigo-500/25 active:scale-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="external-link" class="w-4 h-4"></i> 바로 지원
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("btnQuestPass").addEventListener("click", () => setJobStatus(job.id, "passed", "left"));
+      document.getElementById("btnQuestBlock").addEventListener("click", () => blockOrg(job.org));
+      document.getElementById("btnQuestSave").addEventListener("click", () => setJobStatus(job.id, "saved", "right"));
+      document.getElementById("btnQuestApply").addEventListener("click", () => setJobStatus(job.id, "applied", "right"));
+
+      document.getElementById("questDiscordPreview").innerHTML = renderDiscordEmbedHTML(job);
+      lucide.createIcons();
+    }
+
+    function renderMiniSavedList() {
+      const saved = getVisibleJobs().filter(j => appState.statuses[j.id] === "saved" || appState.statuses[j.id] === "applied");
+      const el = document.getElementById("miniSavedList");
+      if (saved.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 py-2">아직 저장한 공고가 없습니다. [관심 저장]을 눌러 모아두세요.</p>`;
+        return;
+      }
+      el.innerHTML = saved.slice(0, 4).map(j => {
+        const st = appState.statuses[j.id] === "applied" ? "✅" : "⭐";
+        return `
+          <button data-open-modal="${j.id}" type="button" class="w-full text-left p-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-900 hover:bg-slate-100 dark:hover:bg-obsidian-800 border border-slate-100 dark:border-white/[0.05] transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate">${st} ${escapeHtml(j.title)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(j.org)} · 마감 ${escapeHtml(j.deadline)}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+          </button>
+        `;
+      }).join("");
+      el.querySelectorAll("[data-open-modal]").forEach(btn => {
+        btn.addEventListener("click", () => openDetailModal(btn.dataset.openModal));
+      });
+    }
+
+    function renderFeed() {
+      document.querySelectorAll(".fprio-chip").forEach(btn => {
+        const active = btn.dataset.fprio === appState.feedPrio;
+        btn.className = `fprio-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+          active ? "bg-indigo-600 text-white" : "bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-obsidian-800"
+        }`;
+      });
+      document.querySelectorAll(".fstatus-chip").forEach(btn => {
+        const active = btn.dataset.fstatus === appState.feedStatus;
+        btn.className = `fstatus-chip px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+          active ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-slate-100 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-obsidian-800"
+        }`;
+      });
+      const stBtn = document.getElementById("shortTermToggle");
+      stBtn.className = `px-3 py-2.5 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
+        appState.shortTermOnly
+          ? "bg-violet-600 text-white border-violet-500"
+          : "border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-obsidian-900 text-slate-600 dark:text-slate-300"
+      }`;
+
+      const q = appState.feedSearch.trim().toLowerCase();
+      let list = getVisibleJobs().filter(j => {
+        if (appState.feedPrio !== "all" && String(j.priority) !== appState.feedPrio) return false;
+        const st = appState.statuses[j.id] || "unread";
+        if (appState.feedStatus !== "all" && st !== appState.feedStatus) return false;
+        if (appState.shortTermOnly && !j.is_short_term) return false;
+        if (q) {
+          const hay = `${j.title} ${j.org} ${j.location} ${j.duties} ${j.english_level} ${(j.tags || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (appState.feedSort === "score") {
+        list.sort((a, b) => b.match_score - a.match_score);
+      } else if (appState.feedSort === "priority") {
+        list.sort((a, b) => (a.priority - b.priority) || (b.match_score - a.match_score));
+      } else if (appState.feedSort === "deadline") {
+        list.sort((a, b) => calcDDay(a.deadline).days - calcDDay(b.deadline).days);
+      }
+
+      document.getElementById("feedResultCount").textContent = `조건 일치 공고 ${list.length}건`;
+      const grid = document.getElementById("feedGrid");
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.06] p-10 text-center">
+            <p class="text-sm font-bold text-slate-600 dark:text-slate-300">조건에 맞는 공고가 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">검색어나 필터 조건을 완화해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(j => {
+        const pm = priorityMeta(j.priority);
+        const dday = calcDDay(j.deadline);
+        const st = appState.statuses[j.id];
+        const statusPill = st === "applied"
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✅ 지원완료</span>`
+          : st === "saved"
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400">⭐ 관심저장</span>`
+          : st === "passed"
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-500">✕ 패스</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">NEW</span>`;
+
+        return `
+          <article class="rounded-2xl bg-white dark:bg-obsidian-850 border border-slate-200/80 dark:border-white/[0.06] hover:border-indigo-400/60 transition p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${pm.badgeClass}">${pm.short}</span>
+                  ${statusPill}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${dday.urgent ? 'bg-rose-500/15 text-rose-500' : 'bg-slate-100 dark:bg-obsidian-800 text-slate-500 dark:text-slate-400'}">${dday.label}</span>
+                </div>
+                <span class="font-mono text-xs font-extrabold" style="color:${pm.color}">${j.match_score}점</span>
+              </div>
+              <button data-open-modal="${j.id}" type="button" class="text-left group">
+                <h3 class="text-sm font-extrabold leading-snug group-hover:text-indigo-500 transition line-clamp-2">${escapeHtml(j.title)}</h3>
+              </button>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(j.org)} · ${escapeHtml(j.employment_type)}</p>
+              <div class="mt-2.5 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                <p class="truncate">💰 ${escapeHtml(j.salary)} · 📍 ${escapeHtml(j.location)}</p>
+                <p class="truncate text-sky-600 dark:text-sky-400 font-medium">🗣️ ${escapeHtml(j.english_level)}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-white/[0.05]">
+              <div class="flex items-center gap-1.5">
+                <button data-act="save" data-id="${j.id}" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-sky-500/15 hover:text-sky-500 transition" title="관심 저장">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                </button>
+                <button data-act="pass" data-id="${j.id}" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-white/[0.08] hover:bg-rose-500/15 hover:text-rose-500 transition" title="패스">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+                <button data-open-modal="${j.id}" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-slate-200 dark:border-white/[0.08] hover:bg-slate-100 dark:hover:bg-obsidian-800 transition">상세·푸시</button>
+              </div>
+              <a data-act="apply" data-id="${j.id}" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition inline-flex items-center gap-1">
+                지원 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-modal]").forEach(btn => {
+        btn.addEventListener("click", () => openDetailModal(btn.dataset.openModal));
+      });
+      grid.querySelectorAll("[data-act]").forEach(el => {
+        el.addEventListener("click", () => {
+          const act = el.dataset.act;
+          const id = el.dataset.id;
+          if (act === "save") setJobStatus(id, "saved");
+          if (act === "pass") setJobStatus(id, "passed");
+          if (act === "apply") setJobStatus(id, "applied");
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderBlockedOrgs() {
+      const container = document.getElementById("blockedOrgsList");
+      document.getElementById("blockedCountBadge").textContent = `${appState.blockedOrgs.length}곳`;
+      if (appState.blockedOrgs.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400">차단된 기관이 없습니다.</span>`;
+        return;
+      }
+      container.innerHTML = appState.blockedOrgs.map(org => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/12 text-rose-600 dark:text-rose-300 border border-rose-500/25">
+          ${escapeHtml(org)}
+          <button data-unblock="${escapeHtml(org)}" type="button" class="hover:text-white" aria-label="차단 해제">&times;</button>
+        </span>
+      `).join("");
+      container.querySelectorAll("[data-unblock]").forEach(btn => {
+        btn.addEventListener("click", () => unblockOrg(btn.dataset.unblock));
+      });
+    }
+
+    function openDetailModal(jobId) {
+      const job = appState.jobs.find(j => j.id === jobId);
+      if (!job) return;
+      const pm = priorityMeta(job.priority);
+      const dday = calcDDay(job.deadline);
+
+      document.getElementById("modalHeaderBadges").innerHTML = `
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${pm.badgeClass}">${pm.label}</span>
+        <span class="px-2 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-obsidian-800">${dday.label}</span>
+        <span class="px-2 py-1 rounded-full text-[11px] font-mono font-bold text-indigo-500">매칭도 ${job.match_score}점</span>
+      `;
+
+      document.getElementById("modalBody").innerHTML = `
+        <h3 class="text-lg font-extrabold leading-snug">${escapeHtml(job.title)}</h3>
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(job.org)} · ${escapeHtml(job.employment_type)}</p>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-4 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-900"><span class="text-slate-400 block text-[10px]">급여</span><strong>${escapeHtml(job.salary)}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-900"><span class="text-slate-400 block text-[10px]">마감일</span><strong>${escapeHtml(job.deadline)}</strong></div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 col-span-2"><span class="text-slate-400 block text-[10px]">근무지 & 시간</span><strong>${escapeHtml(job.location)}</strong> (${escapeHtml(job.work_hours)})</div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-900 col-span-2"><span class="text-slate-400 block text-[10px]">자격요건 & 영어</span><strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(job.qualifications)}</strong><br/><span class="text-sky-600 dark:text-sky-400">${escapeHtml(job.english_level)}</span></div>
+        </div>
+
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mt-4">${escapeHtml(job.duties)}</p>
+
+        <div class="mt-4">
+          <p class="text-[11px] font-bold text-slate-400 uppercase mb-2">Discord 푸시 카드 미리보기</p>
+          <div class="rounded-xl bg-[#313338] text-[#DBDEE1] p-3 text-xs">${renderDiscordEmbedHTML(job)}</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-5">
+          <button id="modalSaveBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30">⭐ 관심 저장</button>
+          <button id="modalBlockBtn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">🚫 기관 차단</button>
+          <a id="modalApplyBtn" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white text-center">🚀 바로 지원 ↗</a>
+        </div>
+      `;
+
+      document.getElementById("modalSaveBtn").addEventListener("click", () => {
+        setJobStatus(job.id, "saved");
+        closeDetailModal();
+      });
+      document.getElementById("modalBlockBtn").addEventListener("click", () => {
+        blockOrg(job.org);
+        closeDetailModal();
+      });
+      document.getElementById("modalApplyBtn").addEventListener("click", () => {
+        setJobStatus(job.id, "applied");
+        closeDetailModal();
+      });
+
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.add("hidden");
+    }
+
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      document.querySelectorAll(".view-section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(`view-${viewName}`)?.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = `nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+          active
+            ? "bg-white dark:bg-obsidian-800 text-slate-900 dark:text-white shadow-sm"
+            : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+        }`;
+      });
+
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = `mobile-nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-xl text-[11px] font-semibold transition ${
+          active ? "text-indigo-600 dark:text-indigo-400" : "text-slate-500 dark:text-slate-400"
+        }`;
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderQuestDeck();
+      renderMiniSavedList();
+      renderFeed();
+      renderBlockedOrgs();
+    }
+
+    // =========================================================================
+    // Event Wiring
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPersistedState();
+
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.nav));
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        appState.theme = appState.theme === "dark" ? "light" : "dark";
+        applyTheme();
+        savePersistedState();
+      });
+
+      document.getElementById("simulatePushBtn").addEventListener("click", () => triggerDiscordPushDemo());
+      document.getElementById("closePushBanner").addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.getElementById("discordPushBanner").classList.add("hidden");
+      });
+      document.getElementById("discordPushBanner").addEventListener("click", () => {
+        const id = document.getElementById("discordPushBanner").dataset.jobId;
+        document.getElementById("discordPushBanner").classList.add("hidden");
+        if (id) openDetailModal(id);
+      });
+
+      document.querySelectorAll(".qprio-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.questPrio = btn.dataset.qprio;
+          renderQuestDeck();
+        });
+      });
+
+      document.getElementById("jumpToSavedBtn").addEventListener("click", () => {
+        appState.feedStatus = "saved";
+        switchView("feed");
+      });
+
+      document.getElementById("feedSearchInput").addEventListener("input", (e) => {
+        appState.feedSearch = e.target.value;
+        renderFeed();
+      });
+      document.getElementById("feedSortSelect").addEventListener("change", (e) => {
+        appState.feedSort = e.target.value;
+        renderFeed();
+      });
+      document.getElementById("shortTermToggle").addEventListener("click", () => {
+        appState.shortTermOnly = !appState.shortTermOnly;
+        renderFeed();
+      });
+      document.querySelectorAll(".fprio-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.feedPrio = btn.dataset.fprio;
+          renderFeed();
+        });
+      });
+      document.querySelectorAll(".fstatus-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.feedStatus = btn.dataset.fstatus;
+          renderFeed();
+        });
+      });
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        appState.feedPrio = "all";
+        appState.feedStatus = "all";
+        appState.feedSearch = "";
+        appState.shortTermOnly = false;
+        document.getElementById("feedSearchInput").value = "";
+        renderFeed();
+      });
+
+      document.getElementById("closeDetailModal").addEventListener("click", closeDetailModal);
+      document.getElementById("detailModal").addEventListener("click", (e) => {
+        if (e.target.id === "detailModal") closeDetailModal();
+      });
+
+      // Import jobs.json
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const arr = Array.isArray(parsed) ? parsed : parsed.jobs;
+            if (!Array.isArray(arr)) throw new Error("Invalid format");
+            const byId = new Map(appState.jobs.map(j => [j.id, j]));
+            arr.forEach(item => { if (item && item.id && item.title) byId.set(item.id, item); });
+            appState.jobs = Array.from(byId.values());
+            renderAll();
+            showToast(`📥 ${arr.length}건의 공고 피드를 성공적으로 불러왔습니다.`, "emerald");
+          } catch (err) {
+            showToast("JSON 형식이 올바르지 않습니다.", "rose");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Export user state
+      document.getElementById("exportStateBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({
+          exported_at: new Date().toISOString(),
+          xp: appState.xp,
+          statuses: appState.statuses,
+          blocked_orgs: appState.blockedOrgs
+        }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "seoul_job_radar_backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("💾 내 지원·차단 기록을 JSON으로 저장했습니다.", "indigo");
+      });
+
+      // Reset progress
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        appState.statuses = {};
+        appState.blockedOrgs = [];
+        appState.xp = 0;
+        savePersistedState();
+        renderAll();
+        showToast("🔄 모든 지원·패스·차단 기록을 초기화했습니다.", "amber");
+      });
+
+      // Keyboard shortcuts for Quest Deck
+      document.addEventListener("keydown", (e) => {
+        if (appState.activeView !== "quest") return;
+        if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+        if (!document.getElementById("detailModal").classList.contains("hidden")) {
+          if (e.key === "Escape") closeDetailModal();
+          return;
+        }
+        const queue = getQuestQueue();
+        if (queue.length === 0) return;
+        const job = queue[0];
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setJobStatus(job.id, "passed", "left");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setJobStatus(job.id, "saved", "right");
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          window.open(job.url, "_blank", "noopener,noreferrer");
+          setJobStatus(job.id, "applied", "right");
+        }
+      });
+
+      switchView("quest");
+      trySyncLiveFeed();
+    });
+  </script>
+</body>
+</html>
+```
