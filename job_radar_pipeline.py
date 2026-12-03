@@ -1,4 +1,4 @@
-```python
+
 #!/usr/bin/env python3
 """
 Seoul Job Radar — Zero-PC Cloud Pipeline (GitHub Actions + Discord Webhook + GitHub Pages)
@@ -603,4 +603,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-```
