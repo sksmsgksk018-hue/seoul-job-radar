@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-05T19:42:33+09:00",
-  "total": 129,
+  "updated_at": "2026-12-06T05:30:21+09:00",
+  "total": 130,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -2991,6 +2991,30 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-05T19:42:33+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "427f07b3d971ea3a",
+      "priority": 3,
+      "title": "[NHN] 게임사운드(계약직)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 📌AI추천 레터가 11월 8일 꿀팁만 정리했어요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50197499?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-06T05:30:21+09:00",
       "tags": [
         "단기·알바"
       ]
