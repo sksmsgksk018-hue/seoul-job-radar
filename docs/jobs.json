@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-05T02:00:38+09:00",
-  "total": 106,
+  "updated_at": "2026-12-05T09:58:51+09:00",
+  "total": 112,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -2106,6 +2106,126 @@
       ]
     },
     {
+      "id": "cc07f5182c8f337e",
+      "priority": 2,
+      "title": "[엠스토리허브] 웹툰 현지화 영어 원어민 검수자/감수자 (내근직) 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💰AI추천 레터가 11월 18일 연봉을 올려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50135942?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-05T09:58:51+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "c9ebf4ecf0030136",
+      "priority": 2,
+      "title": "[아이스펀지어학원] 영어유치부·초중등부 영어강사 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💰AI추천 레터가 11월 18일 연봉을 올려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50354168?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-05T09:58:51+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "380d540311cf4778",
+      "priority": 2,
+      "title": "연봉4000)외국어(영어) 가능 코디네이터 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💰AI추천 레터가 11월 18일 연봉을 올려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50247201?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-05T09:58:51+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "c4e9f694cfb35f6a",
+      "priority": 2,
+      "title": "모델에이전시 모델 스카우터(부커) 모집 - 영어 필수",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💰AI추천 레터가 11월 18일 연봉을 올려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50363267?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-05T09:58:51+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "431c47668b39672a",
+      "priority": 2,
+      "title": "홍대입구 피부과 마케팅 영어 통역 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💰AI추천 레터가 11월 18일 연봉을 올려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50381871?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-05T09:58:51+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
       "id": "6019e674eba80525",
       "priority": 2,
       "title": "[정착지원금/초기 인센티브 보전] 온라인 상담 · 통역 담당자 채용",
@@ -2461,6 +2581,30 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-03T11:59:22+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "f81fd094a00a55e4",
+      "priority": 3,
+      "title": "[라라스윗] 영상 편집 담당자 (계약직)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🤖AI추천 레터가 11월 14일 공고를 분석해드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50214244?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-05T09:58:51+09:00",
       "tags": [
         "단기·알바"
       ]
