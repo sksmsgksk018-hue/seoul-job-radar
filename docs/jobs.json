@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-07T12:31:01+09:00",
-  "total": 145,
+  "updated_at": "2026-12-08T00:23:10+09:00",
+  "total": 154,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -678,6 +678,56 @@
       ]
     },
     {
+      "id": "2222a7aecf77d409",
+      "priority": 1,
+      "title": "Administrator (Integrated Development and Pandemic/Outbreak Readiness Unit) [Based in Seoul]",
+      "org": "국제백신연구소(IVI 서울)",
+      "employment_type": "대사관·국제기구 현지채용 (공고문 확인)",
+      "salary": "공고문 참조",
+      "location": "서울 (공관·기구 소재지)",
+      "work_hours": "주 5일 (세부 시간 공고문 확인)",
+      "qualifications": "학력·경력 요건 공고문 확인 (1순위 참고 안내)",
+      "english_level": "상 (비즈니스 영어/해당국 언어 활용)",
+      "duties": "국제백신연구소(IVI 서울) 공식 채용 공고 — 상세 직무는 원문 확인",
+      "deadline": "공고문 확인",
+      "url": "https://www.ivi.int/administrator-integrated-development-and-pandemic-outbreak-readiness-unit-based-in-seoul/",
+      "apply_method": "공식 홈페이지 / 이메일 지원 (원문 참조)",
+      "source": "공식 페이지 (국제백신연구소(IVI 서울))",
+      "match_score": 96,
+      "is_short_term": false,
+      "is_embassy_ref": true,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "1순위",
+        "대사관·국제기구"
+      ]
+    },
+    {
+      "id": "fa2dd38962fa8e7a",
+      "priority": 1,
+      "title": "Project Administrator (Clinical, Assessment, Regulatory, Evaluation Unit) [based in Seoul] – Replacement for Maternity & Childcare Leave",
+      "org": "국제백신연구소(IVI 서울)",
+      "employment_type": "대사관·국제기구 현지채용 (공고문 확인)",
+      "salary": "공고문 참조",
+      "location": "서울 (공관·기구 소재지)",
+      "work_hours": "주 5일 (세부 시간 공고문 확인)",
+      "qualifications": "학력·경력 요건 공고문 확인 (1순위 참고 안내)",
+      "english_level": "상 (비즈니스 영어/해당국 언어 활용)",
+      "duties": "국제백신연구소(IVI 서울) 공식 채용 공고 — 상세 직무는 원문 확인",
+      "deadline": "공고문 확인",
+      "url": "https://www.ivi.int/project-administrator-clinical-assessment-regulatory-evaluation-unit-based-in-seoul-replacement-for-maternity-childcare-leave/",
+      "apply_method": "공식 홈페이지 / 이메일 지원 (원문 참조)",
+      "source": "공식 페이지 (국제백신연구소(IVI 서울))",
+      "match_score": 96,
+      "is_short_term": false,
+      "is_embassy_ref": true,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "1순위",
+        "대사관·국제기구"
+      ]
+    },
+    {
       "id": "3aabb790ee1910e9",
       "priority": 2,
       "title": "[주4일/신논현역/상담팀] 영어 상담실장 경력자 모집",
@@ -749,6 +799,32 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-05T02:00:38+09:00",
+      "tags": [
+        "영어활용",
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
+      "id": "0566390c3ad58ec2",
+      "priority": 2,
+      "title": "[주4일/신논현역/상담팀] 영어 상담실장 경력자 모집",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 12월 7일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50474608?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 98,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
       "tags": [
         "영어활용",
         "단기·알바",
@@ -2709,6 +2785,78 @@
       ]
     },
     {
+      "id": "60f81d982e83dcc6",
+      "priority": 2,
+      "title": "[닥터블릿헬스케어] 글로벌 퍼포먼스 광고 PD 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 🚀AI추천 레터가 10월 15일 확 뜬 기업 알려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50071394?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "e3d24589dc1246d6",
+      "priority": 2,
+      "title": "[넥슨] 사업·해외사업 전 분야 모집 (게임사업/해외사업)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 12월 7일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50444350?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "7dff0687a90925ec",
+      "priority": 2,
+      "title": "해외영업(영어) 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 12월 7일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50471270?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
       "id": "6019e674eba80525",
       "priority": 2,
       "title": "[정착지원금/초기 인센티브 보전] 온라인 상담 · 통역 담당자 채용",
@@ -3097,6 +3245,56 @@
       ]
     },
     {
+      "id": "6f37a410a83ef6b7",
+      "priority": 3,
+      "title": "(탄력, 재택병행, 경력) 병원, 의사 유튜브 영상 제작, 편집",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🤖AI추천 레터가 10월 17일 공고를 분석해드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50071877?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 84,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
+      "id": "77a713e3812adfc1",
+      "priority": 3,
+      "title": "(재택근무가능) 주식/코인 유튜브 영상편집자 모집합니다.",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 📌AI추천 레터가 10월 18일 꿀팁만 정리했어요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50083746?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 84,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
       "id": "b566e4e9679fcbbc",
       "priority": 3,
       "title": "[청담 유라인]고객응대 코디네이터 모집 l전화·상담·판매 없음",
@@ -3380,6 +3578,30 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-07T12:31:01+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "6116103ea43341c6",
+      "priority": 3,
+      "title": "[KBS미디어/주말/상암] 디지털서비스1부 인코딩(휴일) 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🤖AI추천 레터가 10월 17일 공고를 분석해드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50184710?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T00:23:10+09:00",
       "tags": [
         "단기·알바"
       ]
