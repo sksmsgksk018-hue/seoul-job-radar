@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-07T06:54:06+09:00",
-  "total": 142,
+  "updated_at": "2026-12-07T12:31:01+09:00",
+  "total": 145,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -3308,6 +3308,78 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-07T06:54:06+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "9aa0f1046e087982",
+      "priority": 3,
+      "title": "프로젝트Q 배경모델링 담당 모집(계약직)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 10월 19일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49869326?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-07T12:31:01+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "e649c995fb62f656",
+      "priority": 3,
+      "title": "[컴투스][일본 IP 프로젝트] 게임 사운드 디자이너 (계약직/2년 이상)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 10월 19일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49897656?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-07T12:31:01+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "9283d02e1ab4584b",
+      "priority": 3,
+      "title": "[청룡만화기획] 네이버 웹툰 김부장, 범죄도시0 배경팀 정직원/계약직 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 10월 20일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50053678?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-07T12:31:01+09:00",
       "tags": [
         "단기·알바"
       ]
