@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T00:23:10+09:00",
-  "total": 154,
+  "updated_at": "2026-12-08T14:02:07+09:00",
+  "total": 156,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -3602,6 +3602,54 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "6472c2bb5adb8ab6",
+      "priority": 3,
+      "title": "AI 사운드 엔지니어 (계약직)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 📌AI추천 레터가 10월 11일 꿀팁만 정리했어요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50020733?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T14:02:07+09:00",
+      "tags": [
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "4d231703e9c8a8bf",
+      "priority": 3,
+      "title": "프로젝트Q 배경모델링 담당 모집(계약직)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 10월 12일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49869326?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 79,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-08T14:02:07+09:00",
       "tags": [
         "단기·알바"
       ]
