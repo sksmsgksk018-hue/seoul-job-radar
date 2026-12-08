@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T14:02:07+09:00",
-  "total": 156,
+  "updated_at": "2026-12-09T03:27:58+09:00",
+  "total": 162,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -1051,6 +1051,31 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-06T22:30:28+09:00",
+      "tags": [
+        "영어활용",
+        "단기·알바"
+      ]
+    },
+    {
+      "id": "c53c93b7515b6596",
+      "priority": 2,
+      "title": "[압구정역] 영어 의료 통역사 아르바이트 모집 (피부과 경력우대)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 12월 8일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50461015?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 93,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T03:27:58+09:00",
       "tags": [
         "영어활용",
         "단기·알바"
@@ -2852,6 +2877,126 @@
       "is_short_term": false,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-08T00:23:10+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "2009a7a98a5f5b3a",
+      "priority": 2,
+      "title": "[티빙 / 영어] OTT 자막 싱크 · QC 운영 담당자 채용",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💼AI추천 레터가 10월 9일 특별한 제안을 준비했어요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50131494?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T03:27:58+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "d20be438255828db",
+      "priority": 2,
+      "title": "[CTK] 해외영업 - 아시아(신입)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 12월 8일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50306515?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T03:27:58+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "9795c00ef19227b5",
+      "priority": 2,
+      "title": "(특허) 영어 번역 프로젝트 매니저 정규직 채용(경력)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 12월 8일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50215352?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T03:27:58+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "d06965b19fcc975c",
+      "priority": 2,
+      "title": "SSG랜더스 영어 통역사 모집",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 12월 8일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50488219?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T03:27:58+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
+      "id": "2ff7fca25ff75285",
+      "priority": 2,
+      "title": "[주식회사리네아] K-핸드메이드페어 3일간 일본어 통역",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 12월 8일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50496439?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T03:27:58+09:00",
       "tags": [
         "영어활용"
       ]
