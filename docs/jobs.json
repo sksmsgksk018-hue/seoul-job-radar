@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-09T03:27:58+09:00",
-  "total": 162,
+  "updated_at": "2026-12-09T13:48:19+09:00",
+  "total": 164,
   "jobs": [
     {
       "id": "6a92a43ed4ace061",
@@ -3440,6 +3440,31 @@
       ]
     },
     {
+      "id": "e26b6f7f67c04056",
+      "priority": 3,
+      "title": "(재택근무/ 정규직)무속 유튜브 편집자 & 썸네일& 채널관리자님을 모십니다",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 💼AI추천 레터가 10월 2일 특별한 제안을 준비했어요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49762862?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 84,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T13:48:19+09:00",
+      "tags": [
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
       "id": "b566e4e9679fcbbc",
       "priority": 3,
       "title": "[청담 유라인]고객응대 코디네이터 모집 l전화·상담·판매 없음",
@@ -3915,6 +3940,30 @@
       "is_short_term": false,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-05T19:42:33+09:00",
+      "tags": [
+        "서울사무직"
+      ]
+    },
+    {
+      "id": "52d3a444e51f8f7c",
+      "priority": 3,
+      "title": "교육사업부 영업지원 및 사무보조 담당자 채용",
+      "org": "시시몰 관심기업 등록",
+      "employment_type": "정규직·계약직·파견 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 성동구",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관(신입 포함)",
+      "english_level": "기본/불요",
+      "duties": "사람인 [사무보조·일반사무] 실시간 수집 — 서울 저강도 사무·데스크 직무",
+      "deadline": "~12.22(화)",
+      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55795281",
+      "apply_method": "사람인 온라인 입사지원",
+      "source": "사람인 실시간 (사무보조·일반사무)",
+      "match_score": 74,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-09T13:48:19+09:00",
       "tags": [
         "서울사무직"
       ]
