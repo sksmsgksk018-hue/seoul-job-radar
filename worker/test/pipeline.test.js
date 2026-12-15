@@ -107,7 +107,7 @@ test('소스 실패 기록 및 5회 연속 시 장애 알림', async () => {
   const s = await db.prepare(`SELECT * FROM source_status WHERE source='albamon'`).first();
   assert.equal(s.consecutive_failures, 5); assert.match(s.last_error, /503/);
   const w = await db.prepare(`SELECT COUNT(*) c FROM notifications WHERE kind='health'`).first();
-  assert.equal(w.c, 1);
+  assert.equal(w.c, 2); // albamon + alba 각 1회
 });
 
 let CLOCK = NOW;

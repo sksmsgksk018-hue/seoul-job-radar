@@ -51,7 +51,8 @@ export function parseDate(workingDate, title, nowMs = Date.now()) {
   const today = kstDate(nowMs), y = +today.slice(0, 4);
   let m = /(\d{1,2})\s*[\/.]\s*(\d{1,2})/.exec(workingDate || '') ||
     /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(title || '') ||
-    /(?:^|[\[\s(])(\d{1,2})\.(\d{1,2})(?:[\]\s)\/~]|$)/.exec(title || '');
+    /(?:^|[\[\s(])(\d{1,2})\.(\d{1,2})(?:[\]\s)\/~]|$)/.exec(title || '') ||
+    /(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?=[\s,)(\]~일]|$)/.exec(title || '');
   if (!m) return { date: null, source: null };
   const mo = +m[1], d = +m[2];
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return { date: null, source: null };

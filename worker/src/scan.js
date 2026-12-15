@@ -94,12 +94,12 @@ async function recordSource(db, name, nowMs, ok, count, err) {
 // 상세 페이지로 열려있는 후보 공고 재확인(마감/지급일). 호출당 최대 N개.
 export async function recheckOpen(env, nowMs, fetchImpl, n = 4) {
   const { results } = await env.DB.prepare(
-    `SELECT * FROM jobs WHERE status='open' AND matched=1 AND source='albamon' AND COALESCE(last_checked,0)<? ORDER BY COALESCE(last_checked,0) LIMIT ?`
+    `SELECT * FROM jobs WHERE status='open' AND matched=1 AND source IN ('albamon','alba') AND COALESCE(last_checked,0)<? ORDER BY COALESCE(last_checked,0) LIMIT ?`
   ).bind(nowMs - 10 * 60e3, n).all();
-  const src = SOURCES.find((s) => s.name === 'albamon'), st = [];
+  const st = [];
   for (const j of results) {
     try {
-      const p = await src.recheck(j, { fetchImpl });
+      const p = await SOURCES.find((s) => s.name === j.source).recheck(j, { fetchImpl });
       const sets = ['last_checked=?'], vals = [nowMs];
       for (const k of ['status', 'pay_timing']) if (p[k] && p[k] !== j[k]) { sets.push(k + '=?'); vals.push(p[k]); }
       st.push(env.DB.prepare(`UPDATE jobs SET ${sets.join(',')} WHERE id=?`).bind(...vals, j.id));

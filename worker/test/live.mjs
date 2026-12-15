@@ -9,7 +9,7 @@ const curlFetch = async (url, init = {}) => {
 };
 const db = makeDB();
 const env = { DB: db, TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' };
-const r = await runTick(env, { fetchImpl: curlFetch });
+let r; for (let i = 0; i < 3; i++) { const t0 = performance.now(); r = await runTick(env, { fetchImpl: curlFetch, nowMs: Date.now() + i * 61e3 }); console.log('tick', i, Math.round(performance.now() - t0) + 'ms(네트워크 포함)'); }
 console.log(JSON.stringify(r, null, 1));
 const q = async (s) => (await db.prepare(s).all()).results;
 console.log('총', (await q('select count(*) c from jobs'))[0].c, '통과', (await q('select count(*) c from jobs where matched=1'))[0].c);
