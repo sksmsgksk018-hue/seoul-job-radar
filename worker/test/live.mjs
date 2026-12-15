@@ -20,3 +20,6 @@ for (const j of await q(`select title,category,company,pay_timing from jobs wher
   const t = [j.title, j.category, j.company].join(' ').toLowerCase();
   console.log('MATCH', j.title.slice(0, 28), '|', j.category, '|', j.pay_timing, '|', S.includeKeywords.filter((k) => t.includes(k.toLowerCase())).join(','));
 }
+console.log('--- 교차 병합 샘플');
+for (const x of await q(`select a.title t1,a.source s1,b.title t2,b.source s2 from jobs a join jobs b on a.duplicate_of=b.id where a.source<>b.source limit 6`)) console.log(x.s1, x.t1.slice(0, 30), '=>', x.s2, x.t2.slice(0, 30));
+console.log('같은 소스 병합', (await q(`select count(*) c from jobs a join jobs b on a.duplicate_of=b.id where a.source=b.source`))[0].c, '/ 교차 병합', (await q(`select count(*) c from jobs a join jobs b on a.duplicate_of=b.id where a.source<>b.source`))[0].c);

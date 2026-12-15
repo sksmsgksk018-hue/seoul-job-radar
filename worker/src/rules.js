@@ -101,6 +101,10 @@ export function isSameJob(a, b) {
   if (a.start_time && b.start_time && a.start_time !== b.start_time) return false;
   if (a.pay_amount && b.pay_amount && a.pay_unit === b.pay_unit && a.pay_amount !== b.pay_amount) return false;
   if (titleSimilarity(a.title, b.title) < 0.55) return false;
+  // 제목의 숫자(급여·날짜·인원 등)가 서로 다르면 다른 공고. 오병합은 공고를 가리므로 보수적으로.
+  const nums = (t) => [...new Set(t.match(/\d+/g) || [])].sort().join(',');
+  const na = nums(a.title), nb = nums(b.title);
+  if (na && nb && na !== nb) return false;
   if (a.lat && a.lng && b.lat && b.lng) return haversineKm(a, b) <= 0.15;
   const ca = normalizeText(a.company), cb = normalizeText(b.company);
   return !!ca && !!cb && (ca === cb || ca.includes(cb) || cb.includes(ca));

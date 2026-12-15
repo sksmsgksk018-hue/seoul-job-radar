@@ -67,4 +67,7 @@ test('교차 사이트 중복 판정(실데이터 쌍)', () => {
   assert.equal(isSameJob(am, { ...ab, pay_amount: 60000 }), false, '급여 불일치');
   assert.equal(isSameJob(am, { ...ab, title: '호텔 연회 홀서빙 당일지급' }), false, '제목 상이');
   assert.equal(isSameJob(am, { ...ab, source: 'albamon' }), false, '같은 소스는 대상 아님');
+  const cp = (t) => ({ source: 'x', title: t, company: '쿠팡', lat: 37.4, lng: 127.0, work_date: null, start_time: null });
+  assert.equal(isSameJob(cp('[겨울방학 알바는 쿠팡에서]일최대14만원/대학생 환영'), { ...cp('★겨울방학 알바는 쿠팡에서★일최대16만원/대학생 환영'), source: 'y' }), false, '제목 숫자(급여) 다르면 별개');
+  assert.equal(isSameJob(cp('[겨울방학 알바는 쿠팡에서]일최대9만원/대학생 환영'), { ...cp('★겨울방학 알바는 쿠팡에서★일최대9만원/대학생 환영'), source: 'y' }), true);
 });
