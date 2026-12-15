@@ -87,6 +87,25 @@ export function fingerprintOf(j) {
   return [normalizeText(j.company), normalizeText(j.address).slice(0, 14), j.work_date || '', j.start_time || ''].join('|');
 }
 
+const bigrams = (s) => { const t = normalizeText(s), o = new Set(); for (let i = 0; i < t.length - 1; i++) o.add(t.slice(i, i + 2)); return o; };
+export function titleSimilarity(a, b) {
+  const A = bigrams(a), B = bigrams(b);
+  if (!A.size || !B.size) return 0;
+  let n = 0; for (const x of A) if (B.has(x)) n++;
+  return n / (A.size + B.size - n);
+}
+// 서로 다른 사이트에 올라온 같은 공고인지: 날짜·시작시간·급여가 모순되지 않고, 제목이 비슷하며, 같은 장소(좌표 150m 이내 또는 업체명 일치)일 때만.
+export function isSameJob(a, b) {
+  if (a.source === b.source) return false;
+  if (a.work_date && b.work_date && a.work_date !== b.work_date) return false;
+  if (a.start_time && b.start_time && a.start_time !== b.start_time) return false;
+  if (a.pay_amount && b.pay_amount && a.pay_unit === b.pay_unit && a.pay_amount !== b.pay_amount) return false;
+  if (titleSimilarity(a.title, b.title) < 0.55) return false;
+  if (a.lat && a.lng && b.lat && b.lng) return haversineKm(a, b) <= 0.15;
+  const ca = normalizeText(a.company), cb = normalizeText(b.company);
+  return !!ca && !!cb && (ca === cb || ca.includes(cb) || cb.includes(ca));
+}
+
 // 판정: {matched, reason, score, flags}
 export function evaluate(j, s, nowMs = Date.now()) {
   const flags = [...(j.flags || [])];

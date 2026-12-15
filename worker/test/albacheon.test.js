@@ -63,3 +63,22 @@ test('파이프라인: 상세 확정 → 신규 알림, 기지 공고는 재조�
   await runTick(env, { fetchImpl, nowMs: NOW + 61e3 });
   assert.equal(detailCalls - before <= 1, true, '이미 저장된 공고 상세를 매 틱 재조회하지 않음(재확인 1건 이내)');
 });
+
+test('교차 중복 병합: 알바몬 대표 + 알바천국은 중복 처리, 알림 1회, 링크 보존', async () => {
+  const { handleApi } = await import('../src/api.js');
+  const db = makeDB(), sent = [];
+  const env = { DB: db, APP_TOKEN: 'tok-12345678', TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' };
+  const { ingest } = await import('../src/scan.js');
+  const mk = (source, id, title, extra = {}) => ({ id: `${source}:${id}`, source, ext_id: String(id), title, company: '그랜드호텔', category: '서빙', address: '서울 관악구 봉천로 1', lat: 37.4784, lng: 126.9516, travel_min: 5, work_date: '2026-12-16', start_time: '12:00', end_time: '18:00', pay_text: '시급 12,000원', pay_amount: 12000, pay_unit: '시급', pay_timing: 'same_day', phone: null, apply_url: `https://x/${source}/${id}`, apply_methods: [], status: 'open', flags: [], ...extra });
+  await ingest(env, [mk('albamon', 1, '호텔 연회 홀서빙 당일지급')], S, NOW);
+  const r = await ingest(env, [mk('alba', 9, '호텔 연회 홀서빙 당일지급 모집')], S, NOW + 1000);
+  assert.equal(r.merged, 1);
+  const n = await db.prepare(`SELECT COUNT(*) c FROM notifications WHERE kind='new'`).first();
+  assert.equal(n.c, 1, '두 사이트에 올라도 알림은 1회');
+  const d = await db.prepare(`SELECT duplicate_of FROM jobs WHERE id='alba:9'`).first();
+  assert.equal(d.duplicate_of, 'albamon:1');
+  const res = await handleApi(new Request('https://x/api/jobs?date=2026-12-16', { headers: { authorization: 'Bearer tok-12345678' } }), env, {}, NOW);
+  const j = await res.json();
+  assert.equal(j.jobs.length, 1);
+  assert.deepEqual(j.jobs[0].alt.map((a) => a.source), ['alba']);
+});

@@ -53,3 +53,18 @@ test('일정 겹침 감지', () => {
   assert.equal(overlap(a, { work_date: '2026-12-16', start_time: null, end_time: null }), 'maybe');
   assert.equal(overlap(a, { work_date: '2026-12-17', start_time: '10:00', end_time: '14:00' }), null);
 });
+
+import { isSameJob, titleSimilarity } from '../src/rules.js';
+test('교차 사이트 중복 판정(실데이터 쌍)', () => {
+  const am = { source: 'albamon', title: '금융전문가 및 관리자 단기 연수 프로젝트 (지원금지급)', company: '신한라이프', lat: 37.5003, lng: 127.0366, work_date: null, start_time: '14:00', pay_amount: 50000, pay_unit: '일급' };
+  const ab = { source: 'alba', title: '금융전문가 및 관리자 단기연수 프로젝트 (지원금지급)', company: '신한라이프', lat: 37.5004, lng: 127.0367, work_date: '2026-12-21', start_time: '14:00', pay_amount: 50000, pay_unit: '일급' };
+  assert.ok(titleSimilarity(am.title, ab.title) > 0.7);
+  assert.equal(isSameJob(am, ab), true);
+  assert.equal(isSameJob(am, { ...ab, lat: 37.5665, lng: 126.978 }), false, '다른 장소');
+  assert.equal(isSameJob(am, { ...ab, start_time: '09:00' }), false, '다른 시작시간');
+  assert.equal(isSameJob(am, { ...ab, work_date: '2026-12-22' }, ), true, '날짜는 한쪽만 확인되면 모순 아님');
+  assert.equal(isSameJob({ ...am, work_date: '2026-12-20' }, ab), false, '날짜 불일치');
+  assert.equal(isSameJob(am, { ...ab, pay_amount: 60000 }), false, '급여 불일치');
+  assert.equal(isSameJob(am, { ...ab, title: '호텔 연회 홀서빙 당일지급' }), false, '제목 상이');
+  assert.equal(isSameJob(am, { ...ab, source: 'albamon' }), false, '같은 소스는 대상 아님');
+});

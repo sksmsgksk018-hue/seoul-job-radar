@@ -43,7 +43,12 @@ export async function handleApi(req, env, ctx, nowMs = Date.now()) {
       else q += ` AND (j.work_date IS NULL OR j.work_date>=?)`, b.push(kstDate(now));
       q += ` ORDER BY j.score DESC, j.first_seen DESC LIMIT 200`;
       const { results } = await db.prepare(q).bind(...b).all();
-      return json({ jobs: results.map(parseJob), today: kstDate(now) });
+      let alts = [];
+      if (results.length) {
+        const ids = results.map((r) => r.id);
+        alts = (await db.prepare(`SELECT duplicate_of,source,apply_url,phone FROM jobs WHERE status='open' AND duplicate_of IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
+      }
+      return json({ jobs: results.map((r) => ({ ...parseJob(r), alt: alts.filter((a) => a.duplicate_of === r.id).map((a) => ({ source: a.source, apply_url: a.apply_url })) })), today: kstDate(now) });
     }
     let mm;
     if ((mm = p.match(/^\/api\/jobs\/([^/]+)\/sms$/))) {

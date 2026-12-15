@@ -29,6 +29,7 @@ label{display:block;margin:10px 0 3px;color:var(--mut);font-size:13px}.tabs{disp
 const $=s=>document.querySelector(s);
 const TABS=[['jobs','공고'],['apps','지원관리'],['cal','달력'],['set','설정'],['health','상태']];
 const STAT={not_applied:'미지원',applied:'지원 완료',waiting:'응답 대기',confirmed:'근무 확정',rejected:'불합격',cancelled:'취소',done:'근무 완료'};
+const SRC={albamon:'알바몬',alba:'알바천국',manual:'수동'};
 const PAY={same_day:'당일지급',next_day:'익일지급',within_3d:'3일 이내',unknown:'지급일 미확인'};
 let tab='jobs',day='',state={};
 let token=localStorage.token||'';
@@ -46,11 +47,11 @@ function jobCard(j){
   const tr=j.travel_min!=null?`약 ${j.travel_min}분(추정)`:'미확인';
   const app=j.app_status?`<span class="tag t-ok">${STAT[j.app_status]}</span>`:'';
   return `<div class="card"><b>${esc(j.title)}</b> ${app}
-  <div class="mut">${esc(j.company||'')} · ${esc(j.source)}</div>
+  <div class="mut">${esc(j.company||'')} · ${esc(SRC[j.source]||j.source)}</div>
   <div>📅 ${esc(j.work_date||'날짜 미확인')} ${tm}<br>💰 ${esc(j.pay_text||'급여 미확인')} · <span class="${j.pay_timing=='same_day'?'t-ok':j.pay_timing=='unknown'?'t-w':''}">${PAY[j.pay_timing]}</span><br>📍 ${esc(j.address||'장소 미확인')}<br>🚇 서울대입구역 → ${tr}</div>
   <div class="row"><a class="b p" href="${esc(j.apply_url)}" target="_blank" rel="noopener">지원 페이지</a>
   <button class="b" onclick="sms('${esc(j.id)}')">문자/전화</button>
-  <button class="b g" onclick="mark('${esc(j.id)}')">지원 완료 기록</button></div></div>`}
+  <button class="b g" onclick="mark('${esc(j.id)}')">지원 완료 기록</button></div>${(j.alt||[]).length?`<div class="mut" style="margin-top:6px">같은 공고: ${j.alt.map(a=>`<a href="${esc(a.apply_url)}" target="_blank" rel="noopener">${esc(SRC[a.source]||a.source)}</a>`).join(' · ')}</div>`:''}</div>`}
 async function jobs(){
   const days=[[kst(0),'오늘'],[kst(1),'내일'],[kst(2),'모레'],['unknown','날짜 미확인'],['all','전체']];
   if(!day)day=kst(0);

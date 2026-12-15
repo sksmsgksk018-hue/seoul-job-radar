@@ -1,5 +1,5 @@
 import { SOURCES } from './sources/index.js';
-import { evaluate, contentHash, fingerprintOf, kstDate, PAY_LABEL, overlap } from './rules.js';
+import { evaluate, contentHash, fingerprintOf, kstDate, PAY_LABEL, isSameJob } from './rules.js';
 import { jobMessage, enqueue, flush } from './notify.js';
 import { getSettings } from './settings.js';
 
@@ -43,7 +43,11 @@ export async function ingest(env, jobs, settings, nowMs) {
     const { results } = await db.prepare(`SELECT id,fingerprint FROM jobs WHERE fingerprint IN (${part.map(() => '?').join(',')}) ORDER BY first_seen`).bind(...part).all();
     results.forEach((r) => { if (!fpOwner.has(r.fingerprint)) fpOwner.set(r.fingerprint, r.id); });
   }
-  const stmts = [], notes = []; let added = 0, changed = 0;
+  // 다른 사이트의 열린 공고(교차 중복 후보). 더 먼저 발견된 쪽을 대표로 삼는다.
+  const { results: others } = await db.prepare(
+    `SELECT id,source,title,company,lat,lng,work_date,start_time,pay_amount,pay_unit,first_seen FROM jobs WHERE status='open' AND duplicate_of IS NULL AND source NOT IN (${[...new Set(jobs.map((j) => j.source))].map(() => '?').join(',')})`
+  ).bind(...new Set(jobs.map((j) => j.source))).all();
+  const stmts = [], notes = []; let added = 0, changed = 0, merged = 0;
   const latest = kstDate(nowMs, settings.daysAhead);
   for (const j of jobs) {
     j.fingerprint = fingerprintOf(j);
@@ -53,6 +57,12 @@ export async function ingest(env, jobs, settings, nowMs) {
     const o = old.get(j.id);
     let dupOf = null;
     if (j.fingerprint) { const own = fpOwner.get(j.fingerprint); if (own && own !== j.id) dupOf = own; else if (!own) fpOwner.set(j.fingerprint, j.id); }
+    if (!dupOf) {
+      const mine = o?.first_seen ?? nowMs;
+      const twin = others.find((e) => e.first_seen <= mine && isSameJob(j, e));
+      if (twin) dupOf = twin.id;
+    }
+    if (dupOf && !o?.duplicate_of) merged++;
     const inWindow = !j.work_date || j.work_date <= latest;
     const notifiable = ev.matched && !dupOf && inWindow;
     const row = { ...j, apply_methods: J(j.apply_methods || []), flags: J(j.flags) };
@@ -76,7 +86,7 @@ export async function ingest(env, jobs, settings, nowMs) {
   }
   for (let i = 0; i < stmts.length; i += 40) await db.batch(stmts.slice(i, i + 40));
   await enqueue(db, notes, nowMs);
-  return { added, changed, notified: notes.length };
+  return { added, changed, merged, notified: notes.length };
 }
 export function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 
