@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>알바 에이전트</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0f172a">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--tx:#e2e8f0;--mut:#94a3b8;--ac:#38bdf8;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,"Noto Sans KR",sans-serif;padding-bottom:70px}
+header{position:sticky;top:0;background:var(--bg);padding:10px 12px;border-bottom:1px solid #334155;z-index:5;display:flex;gap:8px;align-items:center}
+header h1{font-size:16px;margin:0;flex:1}.dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b1220;border-top:1px solid #334155;z-index:5}
+nav button{flex:1;padding:12px 0;background:none;border:0;color:var(--mut);font-size:13px}nav button.on{color:var(--ac);font-weight:700}
+main{padding:10px 12px;max-width:760px;margin:auto}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+button.b,a.b{background:#334155;color:var(--tx);border:0;border-radius:8px;padding:8px 12px;font-size:14px;text-decoration:none;display:inline-block}
+.b.p{background:var(--ac);color:#04243a;font-weight:700}.b.g{background:#166534}.b.r{background:#7f1d1d}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:#334155;margin-right:4px}
+.t-ok{color:var(--ok)}.t-w{color:var(--warn)}.t-bad{color:var(--bad)}.mut{color:var(--mut);font-size:13px}
+input,select,textarea{width:100%;background:#0b1220;color:var(--tx);border:1px solid #334155;border-radius:8px;padding:8px;font-size:15px}
+label{display:block;margin:10px 0 3px;color:var(--mut);font-size:13px}.tabs{display:flex;gap:6px;overflow:auto}
+.tabs button{white-space:nowrap}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal div{background:var(--card);border-radius:6px;min-height:54px;padding:3px;font-size:11px;overflow:hidden}
+.cal .h{background:none;min-height:0;text-align:center;color:var(--mut)}.cal .today{outline:1px solid var(--ac)}
+.s-confirmed{background:#166534;border-radius:4px;padding:0 3px;display:block;margin-top:2px}.s-pending{background:#78350f;border-radius:4px;padding:0 3px;display:block;margin-top:2px}
+</style></head><body>
+<header><h1 id="ttl">알바 에이전트</h1><span class="dot" id="dot"></span><button class="b" onclick="load()">↻</button></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const TABS=[['jobs','공고'],['apps','지원관리'],['cal','달력'],['set','설정'],['health','상태']];
+const STAT={not_applied:'미지원',applied:'지원 완료',waiting:'응답 대기',confirmed:'근무 확정',rejected:'불합격',cancelled:'취소',done:'근무 완료'};
+const PAY={same_day:'당일지급',next_day:'익일지급',within_3d:'3일 이내',unknown:'지급일 미확인'};
+let tab='jobs',day='',state={};
+let token=localStorage.token||'';
+const kst=(d=0)=>new Date(Date.now()+9*36e5+d*864e5).toISOString().slice(0,10);
+async function api(p,o={}){
+  if(!token){token=prompt('접속 토큰(APP_TOKEN)을 입력하세요')||'';localStorage.token=token}
+  const r=await fetch('/api'+p,{...o,headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:o.body&&JSON.stringify(o.body)});
+  if(r.status==401){localStorage.removeItem('token');token='';throw new Error('토큰이 올바르지 않습니다')}
+  const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function nav(){$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';load()">${l}</button>`).join('')}
+async function load(){nav();try{await {jobs,apps,cal,set,health}[tab]()}catch(e){$('#m').innerHTML=`<div class="card t-bad">${esc(e.message)}</div>`}}
+function jobCard(j){
+  const tm=j.start_time?`${j.start_time}~${j.end_time||'?'}`:'시간 미확인';
+  const tr=j.travel_min!=null?`약 ${j.travel_min}분(추정)`:'미확인';
+  const app=j.app_status?`<span class="tag t-ok">${STAT[j.app_status]}</span>`:'';
+  return `<div class="card"><b>${esc(j.title)}</b> ${app}
+  <div class="mut">${esc(j.company||'')} · ${esc(j.source)}</div>
+  <div>📅 ${esc(j.work_date||'날짜 미확인')} ${tm}<br>💰 ${esc(j.pay_text||'급여 미확인')} · <span class="${j.pay_timing=='same_day'?'t-ok':j.pay_timing=='unknown'?'t-w':''}">${PAY[j.pay_timing]}</span><br>📍 ${esc(j.address||'장소 미확인')}<br>🚇 서울대입구역 → ${tr}</div>
+  <div class="row"><a class="b p" href="${esc(j.apply_url)}" target="_blank" rel="noopener">지원 페이지</a>
+  <button class="b" onclick="sms('${esc(j.id)}')">문자/전화</button>
+  <button class="b g" onclick="mark('${esc(j.id)}')">지원 완료 기록</button></div></div>`}
+async function jobs(){
+  const days=[[kst(0),'오늘'],[kst(1),'내일'],[kst(2),'모레'],['unknown','날짜 미확인'],['all','전체']];
+  if(!day)day=kst(0);
+  const r=await api('/jobs?date='+day+(state.all?'&all=1':''));
+  $('#m').innerHTML=`<div class="tabs">${days.map(([d,l])=>`<button class="b ${d==day?'p':''}" onclick="day='${d}';load()">${l}</button>`).join('')}<input type="date" style="width:auto" onchange="day=this.value;load()"></div>
+  <div class="mut" style="margin-top:8px">조건 통과 ${r.jobs.length}건 ${state.all?'(전체 보기)':''} <a href="#" onclick="state.all=!state.all;load();return false">${state.all?'조건 통과만':'조건 무시 전체'}</a></div>`+(r.jobs.map(jobCard).join('')||'<div class="card mut">조건에 맞는 공고가 아직 없습니다.</div>')}
+async function sms(id){
+  const r=await api('/jobs/'+encodeURIComponent(id)+'/sms');
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML=`<b>지원 메시지</b><textarea rows=5 id="smsT">${esc(r.text)}</textarea><div class="row">
+  <button class="b p" onclick="navigator.clipboard.writeText($('#smsT').value);this.textContent='복사됨'">복사</button>
+  ${r.sms?`<a class="b" href="${esc(r.sms)}">문자 앱</a><a class="b" href="${esc(r.tel)}">전화</a>`:'<span class="mut">전화번호 미확인(지원 페이지에서 확인)</span>'}
+  <button class="b" onclick="this.closest('.card').remove()">닫기</button></div>`;
+  $('#m').prepend(el);scrollTo(0,0)}
+async function mark(id){await api('/applications',{method:'POST',body:{job_id:id,status:'applied'}});alert('지원 완료로 기록했습니다. 응답 대기 알림이 설정됩니다.');load()}
+async function apps(){
+  const r=await api('/applications');
+  const sel=(a)=>`<select onchange="setSt(${a.id},this.value)">${Object.entries(STAT).map(([k,l])=>`<option value="${k}" ${k==a.status?'selected':''}>${l}</option>`).join('')}</select>`;
+  $('#m').innerHTML=(r.applications.map(a=>`<div class="card"><b>${esc(a.title)}</b><div class="mut">${esc(a.work_date||'날짜 미확인')} ${esc(a.start_time||'')}~${esc(a.end_time||'')} · ${PAY[a.pay_timing]}</div>
+  <div class="mut">지원 ${a.applied_at?new Date(a.applied_at).toLocaleString('ko-KR'):'-'}${a.responded_at?' · 응답 '+new Date(a.responded_at).toLocaleString('ko-KR'):''}</div>
+  <label>상태 (근무 확정은 업체 확인 후 직접 선택)</label>${sel(a)}
+  <div class="row"><a class="b p" href="${esc(a.apply_url)}" target="_blank" rel="noopener">공고</a>${a.phone?`<a class="b" href="tel:${esc(a.phone)}">전화</a>`:''}</div>
+  <label>메모</label><input value="${esc(a.note||'')}" onchange="patch(${a.id},{note:this.value})"></div>`).join('')||'<div class="card mut">지원 기록이 없습니다.</div>')}
+async function patch(id,b){await api('/applications/'+id,{method:'PATCH',body:b})}
+async function setSt(id,s){if(s=='confirmed'&&!confirm('업체가 출근을 확정해 준 경우에만 선택하세요. 확정 처리할까요?')){return load()}await patch(id,{status:s});load()}
+async function cal(){
+  const from=kst(0).slice(0,8)+'01',to=kst(45);
+  const r=await api(`/calendar?from=${from}&to=${to}`);
+  const by={};r.items.forEach(i=>(by[i.work_date]=by[i.work_date]||[]).push(i));
+  const first=new Date(from+'T00:00:00Z'),pad=first.getUTCDay();let h='<div class="cal">'+'일월화수목금토'.split('').map(d=>`<div class="h">${d}</div>`).join('')+'<div class="h"></div>'.repeat(pad).replace(/class="h"/g,'style="background:none"');
+  for(let i=0;i<46;i++){const d=new Date(first.getTime()+i*864e5).toISOString().slice(0,10);
+    h+=`<div class="${d==kst(0)?'today':''}">${+d.slice(8)}${(by[d]||[]).map(x=>`<span class="${x.status=='confirmed'||x.status=='done'?'s-confirmed':'s-pending'}">${x.status=='confirmed'?'✔':'?'} ${esc(x.start_time||'')} ${esc(x.title.slice(0,8))}</span>`).join('')}</div>`}
+  h+='</div>';
+  const conf=r.conflicts.length?`<div class="card t-bad">⚠ 일정 충돌 ${r.conflicts.length}건: ${r.conflicts.map(c=>esc(c.level)).join(', ')}</div>`:'';
+  $('#m').innerHTML=conf+'<div class="mut">✔ 초록=확정 · ? 주황=미확정(지원/대기)</div>'+h+'<h4>예정 목록</h4>'+(r.items.map(i=>`<div class="card"><span class="tag">${STAT[i.status]}</span> ${esc(i.work_date)} ${esc(i.start_time||'시간 미확인')} · ${esc(i.title)}</div>`).join('')||'<div class="mut">예정 없음</div>')}
+async function set(){
+  const s=await api('/settings');state.s=s;
+  const f=(k,l,t='number')=>`<label>${l}</label><input id="f_${k}" type="${t}" value="${esc(s[k])}">`;
+  const l=(k,lab)=>`<label>${lab} (쉼표로 구분)</label><textarea id="f_${k}" rows=3>${esc(s[k].join(', '))}</textarea>`;
+  const c=(k,lab)=>`<label><input type="checkbox" id="f_${k}" ${s[k]?'checked':''} style="width:auto"> ${lab}</label>`;
+  $('#m').innerHTML=`<div class="card"><b>조건 설정</b>
+  <label>출발지 이름</label><input id="o_name" value="${esc(s.origin.name)}">
+  <label>출발지 위도 / 경도</label><div class="row"><input id="o_lat" value="${s.origin.lat}" style="flex:1"><input id="o_lng" value="${s.origin.lng}" style="flex:1"></div>
+  ${f('maxTravelMin','최대 이동시간(분)')}${f('dayStart','근무 시작 가능 시각','time')}${f('dayEnd','근무 종료 한도(이후 = 야간 제외)','time')}${f('maxPayDays','최대 지급 허용(일)')}${f('daysAhead','알림 대상 일수(오늘 + N일)')}${f('responseWaitMin','응답 없을 때 확인 알림(분)')}${f('preShiftMin','출근 전 알림(분 전)')}
+  ${c('allowUnknownTime','근무시간 미확인 공고 허용')}${c('allowUnknownPay','지급일 미확인 공고 허용')}${c('allowUnknownTravel','이동시간 미확인 허용')}${c('requireInclude','허용 직종 키워드 필수')}${c('notify','텔레그램 알림 켜기')}
+  ${l('includeKeywords','허용 직종 키워드')}${l('excludeKeywords','제외 키워드')}${l('scanAreas','순환 스캔 구 코드(알바몬 지역코드)')}
+  <label>내 이름 / 연락처 / 추가 메모 (문자 양식용)</label><input id="p_name" placeholder="이름" value="${esc(s.profile.name)}"><input id="p_phone" placeholder="연락처" value="${esc(s.profile.phone)}"><input id="p_note" placeholder="추가 문구" value="${esc(s.profile.note)}">
+  <div class="row"><button class="b p" onclick="saveSet()">저장 후 즉시 재판정</button><button class="b" onclick="testN()">테스트 알림</button></div></div>`}
+async function saveSet(){
+  const g=k=>$('#f_'+k),n=k=>g(k).type=='number'?+g(k).value:g(k).value,ck=k=>g(k).checked,ls=k=>g(k).value.split(',').map(x=>x.trim()).filter(Boolean);
+  const body={origin:{name:$('#o_name').value,lat:+$('#o_lat').value,lng:+$('#o_lng').value},profile:{name:$('#p_name').value,phone:$('#p_phone').value,note:$('#p_note').value}};
+  ['maxTravelMin','dayStart','dayEnd','maxPayDays','daysAhead','responseWaitMin','preShiftMin'].forEach(k=>body[k]=n(k));
+  ['allowUnknownTime','allowUnknownPay','allowUnknownTravel','requireInclude','notify'].forEach(k=>body[k]=ck(k));
+  ['includeKeywords','excludeKeywords','scanAreas'].forEach(k=>body[k]=ls(k));
+  await api('/settings',{method:'PUT',body});alert('저장했습니다');}
+async function testN(){const r=await api('/test-notify',{method:'POST'});alert(r.sent?'전송됨':'전송 실패 - 상태 탭에서 원인 확인')}
+async function health(){
+  const h=await api('/health'),ago=t=>t?Math.round((h.now-t)/1000)+'초 전':'없음';
+  $('#m').innerHTML=`<div class="card"><b class="${h.scheduler_ok?'t-ok':'t-bad'}">스케줄러 ${h.scheduler_ok?'정상':'정지 의심'}</b><div class="mut">마지막 실행 ${ago(h.last_tick)}</div>
+  <div class="mut">저장 공고 ${h.jobs.total} · 조건 통과(모집중) ${h.jobs.matched||0}</div></div>
+  <div class="card"><b>알림</b><div class="${h.notifications.telegram_configured?'t-ok':'t-bad'}">텔레그램 ${h.notifications.telegram_configured?'설정됨':'미설정(시크릿 필요)'}</div>
+  <div class="mut">대기 ${h.notifications.pending} · 실패 ${h.notifications.failed} · 마지막 성공 ${ago(h.notifications.last_sent)}</div>${h.notifications.last_error?`<div class="t-bad">${esc(h.notifications.last_error)}</div>`:''}
+  <div class="row"><button class="b" onclick="api('/scan',{method:'POST'}).then(load)">지금 수집</button></div></div>`+
+  h.sources.map(s=>`<div class="card"><b>${esc(s.source)}</b> <span class="${s.consecutive_failures?'t-bad':'t-ok'}">${s.consecutive_failures?'실패 '+s.consecutive_failures+'회':'정상'}</span>
+  <div class="mut">마지막 정상 ${ago(s.last_ok)} · 마지막 시도 ${ago(s.last_run)} · ${s.last_count}건</div>${s.last_error?`<div class="t-w">${esc(s.last_error)}</div>`:''}</div>`).join('')}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
+load();setInterval(()=>{if(tab=='jobs'||tab=='health')load()},30000);
+</script></body></html>

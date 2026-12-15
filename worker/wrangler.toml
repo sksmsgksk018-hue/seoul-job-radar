@@ -1,0 +1,21 @@
+name = "alba-agent"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# 1분마다 수집(무료 플랜 허용). GitHub Actions 불필요.
+[triggers]
+crons = ["* * * * *"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "alba"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+migrations_dir = "migrations"
+
+# Secrets (wrangler secret put): APP_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+# 선택: WORK24_API_KEY

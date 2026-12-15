@@ -1,0 +1,13 @@
+{
+  "name": "alba-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler dev --local --test-scheduled",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 migrations apply alba --remote",
+    "db:init:local": "wrangler d1 migrations apply alba --local"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}
