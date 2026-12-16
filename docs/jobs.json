@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T20:27:44+09:00",
+  "updated_at": "2026-12-16T14:57:17+09:00",
   "total": 200,
   "jobs": [
     {
@@ -4139,6 +4139,31 @@
       ]
     },
     {
+      "id": "96e355c8bcc6a662",
+      "priority": 3,
+      "title": "치과 데스크/코디네이터 채용 [주4.5일/신입가능/남녀 무관]",
+      "org": "리버스치과의원 관심기업 등록",
+      "employment_type": "단기·아르바이트/계약직",
+      "salary": "상세 페이지 확인",
+      "location": "서울 양천구",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관(신입 포함)",
+      "english_level": "기본/불요",
+      "duties": "사람인 [안내데스크·리셉션] 실시간 수집 — 서울 저강도 사무·데스크 직무",
+      "deadline": "채용시",
+      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55854061",
+      "apply_method": "사람인 온라인 입사지원",
+      "source": "사람인 실시간 (안내데스크·리셉션)",
+      "match_score": 87,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-16T14:57:17+09:00",
+      "tags": [
+        "저강도데스크",
+        "단기·알바"
+      ]
+    },
+    {
       "id": "96d5ec3d8597612b",
       "priority": 3,
       "title": "(재택근무가능) 주식/코인 유튜브 영상편집자 모집합니다.",
@@ -4589,6 +4614,31 @@
       ]
     },
     {
+      "id": "2b63636a90296792",
+      "priority": 3,
+      "title": "재택근무- 영상 편집자 모집 (쇼핑 콘텐츠)",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 🔍AI추천 레터가 8월 10일 커리어를 찾아드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49718169?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 84,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-16T14:57:17+09:00",
+      "tags": [
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
       "id": "b566e4e9679fcbbc",
       "priority": 3,
       "title": "[청담 유라인]고객응대 코디네이터 모집 l전화·상담·판매 없음",
@@ -4709,6 +4759,30 @@
       ]
     },
     {
+      "id": "8988e29f652f4f6f",
+      "priority": 3,
+      "title": "[디에이피부과] 코디네이터 채용",
+      "org": "디에이성형외과 관심기업 등록",
+      "employment_type": "정규직·계약직·파견 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 강남구",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관(신입 포함)",
+      "english_level": "기본/불요",
+      "duties": "사람인 [안내데스크·리셉션] 실시간 수집 — 서울 저강도 사무·데스크 직무",
+      "deadline": "~01.15(금)",
+      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55855912",
+      "apply_method": "사람인 온라인 입사지원",
+      "source": "사람인 실시간 (안내데스크·리셉션)",
+      "match_score": 82,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-16T14:57:17+09:00",
+      "tags": [
+        "저강도데스크"
+      ]
+    },
+    {
       "id": "7738c732b9e6712c",
       "priority": 3,
       "title": "[컴투스] 포르투갈어 현지화/CS 매니저 (육아휴직 대체/계약직)",
@@ -4800,78 +4874,6 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-06T05:30:21+09:00",
-      "tags": [
-        "단기·알바"
-      ]
-    },
-    {
-      "id": "307d724ca0097118",
-      "priority": 3,
-      "title": "[컴투스][북미풍 매치 신작] 카드 컬렉션 일러스트 원화 (AI활용/계약직)",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 🔍AI추천 레터가 11월 2일 커리어를 찾아드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50274586?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 79,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-06T12:15:51+09:00",
-      "tags": [
-        "단기·알바"
-      ]
-    },
-    {
-      "id": "b0999741436c08cc",
-      "priority": 3,
-      "title": "[컴투스] 서머너즈워 차기 RPG 시네마틱 애니메이터 (계약직/1년 이상)",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 💼AI추천 레터가 10월 23일 특별한 제안을 준비했어요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49951398?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 79,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-07T06:54:06+09:00",
-      "tags": [
-        "단기·알바"
-      ]
-    },
-    {
-      "id": "57fcdafea574b89f",
-      "priority": 3,
-      "title": "[NC][단기계약직][AION2] 3D 캐릭터 어셋 제작 아티스트 모집",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 💼AI추천 레터가 10월 23일 특별한 제안을 준비했어요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49905110?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 79,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-07T06:54:06+09:00",
       "tags": [
         "단기·알바"
       ]
