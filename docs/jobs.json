@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T02:15:08+09:00",
+  "updated_at": "2026-12-17T09:05:22+09:00",
   "total": 200,
   "jobs": [
     {
@@ -4664,6 +4664,56 @@
       ]
     },
     {
+      "id": "bf38ab7d9cb8af50",
+      "priority": 3,
+      "title": "[출퇴근/재택] 영상 편집문법 데이터가공 전문가 모집",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 💌AI추천 레터가 7월 28일 포지션을 제안드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49638483?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 84,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-17T09:05:22+09:00",
+      "tags": [
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
+      "id": "4c847e870076247a",
+      "priority": 3,
+      "title": "유튜브 영상 촬영 전문가 채용, DB수집[겸업0, 재택근무, 얼굴X]",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "단기 알바/파트타임",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "불요/기본",
+      "duties": "메일 알림: (광고) 💰AI추천 레터가 7월 29일 연봉을 올려드려요",
+      "deadline": "채용 시 마감",
+      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49493836?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 84,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-17T09:05:22+09:00",
+      "tags": [
+        "단기·알바",
+        "워라밸"
+      ]
+    },
+    {
       "id": "b566e4e9679fcbbc",
       "priority": 3,
       "title": "[청담 유라인]고객응대 코디네이터 모집 l전화·상담·판매 없음",
@@ -4827,54 +4877,6 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-03T11:59:22+09:00",
-      "tags": [
-        "단기·알바"
-      ]
-    },
-    {
-      "id": "f81fd094a00a55e4",
-      "priority": 3,
-      "title": "[라라스윗] 영상 편집 담당자 (계약직)",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 🤖AI추천 레터가 11월 14일 공고를 분석해드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50214244?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 79,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-05T09:58:51+09:00",
-      "tags": [
-        "단기·알바"
-      ]
-    },
-    {
-      "id": "dc887ccba218def6",
-      "priority": 3,
-      "title": "[서울역/석식제공] '프레퍼스' 매장관리 주말 마감 아르바이트 채용",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 💰AI추천 레터가 11월 11일 연봉을 올려드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50127596?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 79,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-05T19:42:33+09:00",
       "tags": [
         "단기·알바"
       ]
