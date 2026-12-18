@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T22:06:20+09:00",
+  "updated_at": "2026-12-18T14:24:34+09:00",
   "total": 200,
   "jobs": [
     {
@@ -797,6 +797,31 @@
       "is_short_term": false,
       "is_embassy_ref": true,
       "discovered_at": "2026-12-17T22:06:20+09:00",
+      "tags": [
+        "1순위",
+        "대사관·국제기구"
+      ]
+    },
+    {
+      "id": "a9062a210f678091",
+      "priority": 1,
+      "title": "HR Administrator (HR Department) [Based in Seoul]",
+      "org": "국제백신연구소(IVI 서울)",
+      "employment_type": "대사관·국제기구 현지채용 (공고문 확인)",
+      "salary": "공고문 참조",
+      "location": "서울 (공관·기구 소재지)",
+      "work_hours": "주 5일 (세부 시간 공고문 확인)",
+      "qualifications": "학력·경력 요건 공고문 확인 (1순위 참고 안내)",
+      "english_level": "상 (비즈니스 영어/해당국 언어 활용)",
+      "duties": "국제백신연구소(IVI 서울) 공식 채용 공고 — 상세 직무는 원문 확인",
+      "deadline": "공고문 확인",
+      "url": "https://www.ivi.int/hr-administrator-hr-department-based-in-seoul/",
+      "apply_method": "공식 홈페이지 / 이메일 지원 (원문 참조)",
+      "source": "공식 페이지 (국제백신연구소(IVI 서울))",
+      "match_score": 96,
+      "is_short_term": false,
+      "is_embassy_ref": true,
+      "discovered_at": "2026-12-18T14:24:34+09:00",
       "tags": [
         "1순위",
         "대사관·국제기구"
@@ -4479,6 +4504,31 @@
       ]
     },
     {
+      "id": "15eda92ffbecfa9d",
+      "priority": 3,
+      "title": "[국내 모발이식1위, 복지 최우수] 코디네이터 모집",
+      "org": "모모성형외과의원 관심기업 등록",
+      "employment_type": "단기·아르바이트/계약직",
+      "salary": "상세 페이지 확인",
+      "location": "서울전체 외",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관(신입 포함)",
+      "english_level": "기본/불요",
+      "duties": "사람인 [안내데스크·리셉션] 실시간 수집 — 서울 저강도 사무·데스크 직무",
+      "deadline": "~01.17(일)",
+      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55874946",
+      "apply_method": "사람인 온라인 입사지원",
+      "source": "사람인 실시간 (안내데스크·리셉션)",
+      "match_score": 87,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-18T14:24:34+09:00",
+      "tags": [
+        "저강도데스크",
+        "단기·알바"
+      ]
+    },
+    {
       "id": "96d5ec3d8597612b",
       "priority": 3,
       "title": "(재택근무가능) 주식/코인 유튜브 영상편집자 모집합니다.",
@@ -4817,56 +4867,6 @@
       "duties": "메일 알림: (광고) 🚀AI추천 레터가 9월 3일 확 뜬 기업 알려드려요",
       "deadline": "채용 시 마감",
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49826346?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 84,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-12T23:49:21+09:00",
-      "tags": [
-        "단기·알바",
-        "워라밸"
-      ]
-    },
-    {
-      "id": "a465837956a1c101",
-      "priority": 3,
-      "title": "주식 유튜브(DB) 촬영 전문가 채용[겸업0, 재택근무, 얼굴X]",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 📌AI추천 레터가 9월 6일 꿀팁만 정리했어요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49925016?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 84,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-12T23:49:21+09:00",
-      "tags": [
-        "단기·알바",
-        "워라밸"
-      ]
-    },
-    {
-      "id": "043bc940010f8d09",
-      "priority": 3,
-      "title": "전문직 유튜브(부동산, 병원, 변호사) 편집자를 모집합니다 [재택]",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 🔍AI추천 레터가 9월 7일 커리어를 찾아드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49864725?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
       "apply_method": "JOBKOREA 온라인 지원",
       "source": "Gmail 브리지 (jobkorea)",
       "match_score": 84,
