@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T21:46:50+09:00",
+  "updated_at": "2026-12-22T15:44:53+09:00",
   "total": 200,
   "jobs": [
     {
@@ -822,6 +822,31 @@
       "is_short_term": false,
       "is_embassy_ref": true,
       "discovered_at": "2026-12-18T14:24:34+09:00",
+      "tags": [
+        "1순위",
+        "대사관·국제기구"
+      ]
+    },
+    {
+      "id": "d2e0f7b80f222476",
+      "priority": 1,
+      "title": "Clinical Operations Specialist (Clinical Operations Department) [Based in Seoul]",
+      "org": "국제백신연구소(IVI 서울)",
+      "employment_type": "대사관·국제기구 현지채용 (공고문 확인)",
+      "salary": "공고문 참조",
+      "location": "서울 (공관·기구 소재지)",
+      "work_hours": "주 5일 (세부 시간 공고문 확인)",
+      "qualifications": "학력·경력 요건 공고문 확인 (1순위 참고 안내)",
+      "english_level": "상 (비즈니스 영어/해당국 언어 활용)",
+      "duties": "국제백신연구소(IVI 서울) 공식 채용 공고 — 상세 직무는 원문 확인",
+      "deadline": "공고문 확인",
+      "url": "https://www.ivi.int/clinical-operations-specialist-clinical-operations-department-based-in-seoul/",
+      "apply_method": "공식 홈페이지 / 이메일 지원 (원문 참조)",
+      "source": "공식 페이지 (국제백신연구소(IVI 서울))",
+      "match_score": 96,
+      "is_short_term": false,
+      "is_embassy_ref": true,
+      "discovered_at": "2026-12-22T15:44:53+09:00",
       "tags": [
         "1순위",
         "대사관·국제기구"
@@ -4842,31 +4867,6 @@
       "duties": "메일 알림: (광고) 🚀AI추천 레터가 9월 3일 확 뜬 기업 알려드려요",
       "deadline": "채용 시 마감",
       "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49742092?sc=13&sn=1011&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 84,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-12T23:49:21+09:00",
-      "tags": [
-        "단기·알바",
-        "워라밸"
-      ]
-    },
-    {
-      "id": "835f35f7628a71c4",
-      "priority": 3,
-      "title": "재택근무- 영상 편집자 모집 (쇼핑 콘텐츠)",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 🚀AI추천 레터가 9월 3일 확 뜬 기업 알려드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49826346?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
       "apply_method": "JOBKOREA 온라인 지원",
       "source": "Gmail 브리지 (jobkorea)",
       "match_score": 84,
