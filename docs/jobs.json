@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T04:02:04+09:00",
+  "updated_at": "2026-12-31T18:27:16+09:00",
   "total": 200,
   "jobs": [
     {
@@ -4166,6 +4166,30 @@
       ]
     },
     {
+      "id": "3557b98ac923751e",
+      "priority": 2,
+      "title": "주한말레이시아대사관",
+      "org": "JOBKOREA 맞춤 알림",
+      "employment_type": "정규직/계약직 (상세 확인)",
+      "salary": "상세 페이지 확인",
+      "location": "서울 (맞춤 알림 조건)",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
+      "english_level": "중상 (영어 활용)",
+      "duties": "메일 알림: [주한말레이시아대사관] 인사담당자가 장원형님의 이력서를 열람하였습니다.",
+      "deadline": "채용 시 마감",
+      "url": "http://www.jobkorea.co.kr/Recruit/Co_Read/C/matrade?Oem_Code=C1",
+      "apply_method": "JOBKOREA 온라인 지원",
+      "source": "Gmail 브리지 (jobkorea)",
+      "match_score": 88,
+      "is_short_term": false,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-31T18:27:16+09:00",
+      "tags": [
+        "영어활용"
+      ]
+    },
+    {
       "id": "6019e674eba80525",
       "priority": 2,
       "title": "[정착지원금/초기 인센티브 보전] 온라인 상담 · 통역 담당자 채용",
@@ -4579,6 +4603,31 @@
       ]
     },
     {
+      "id": "6e807e3f80049af3",
+      "priority": 3,
+      "title": "[국내 모발이식1위, 복지 최우수] 코디네이터 모집",
+      "org": "모모성형외과의원 관심기업 등록",
+      "employment_type": "단기·아르바이트/계약직",
+      "salary": "상세 페이지 확인",
+      "location": "서울전체 외",
+      "work_hours": "상세 페이지 확인",
+      "qualifications": "학력무관 · 성별무관 · 경력무관(신입 포함)",
+      "english_level": "기본/불요",
+      "duties": "사람인 [안내데스크·리셉션] 실시간 수집 — 서울 저강도 사무·데스크 직무",
+      "deadline": "~01.30(토)",
+      "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55973182",
+      "apply_method": "사람인 온라인 입사지원",
+      "source": "사람인 실시간 (안내데스크·리셉션)",
+      "match_score": 87,
+      "is_short_term": true,
+      "is_embassy_ref": false,
+      "discovered_at": "2026-12-31T18:27:16+09:00",
+      "tags": [
+        "저강도데스크",
+        "단기·알바"
+      ]
+    },
+    {
       "id": "96d5ec3d8597612b",
       "priority": 3,
       "title": "(재택근무가능) 주식/코인 유튜브 영상편집자 모집합니다.",
@@ -4823,56 +4872,6 @@
       "is_short_term": true,
       "is_embassy_ref": false,
       "discovered_at": "2026-12-10T19:25:27+09:00",
-      "tags": [
-        "단기·알바",
-        "워라밸"
-      ]
-    },
-    {
-      "id": "1e8019808ad12331",
-      "priority": 3,
-      "title": "유튜브 쇼츠 영상 편집자 모집 [프리랜서, 재택]",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 🚀AI추천 레터가 9월 10일 확 뜬 기업 알려드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49764758?sc=13&sn=1013&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 84,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-12T08:32:25+09:00",
-      "tags": [
-        "단기·알바",
-        "워라밸"
-      ]
-    },
-    {
-      "id": "0b0d957a7eac7706",
-      "priority": 3,
-      "title": "[캐치성형외과/재택근무] 유튜브 편집자 / 프리랜서 구인",
-      "org": "JOBKOREA 맞춤 알림",
-      "employment_type": "단기 알바/파트타임",
-      "salary": "상세 페이지 확인",
-      "location": "서울 (맞춤 알림 조건)",
-      "work_hours": "상세 페이지 확인",
-      "qualifications": "학력무관 · 성별무관 · 경력무관 (원문 재확인)",
-      "english_level": "불요/기본",
-      "duties": "메일 알림: (광고) 🔍AI추천 레터가 9월 14일 커리어를 찾아드려요",
-      "deadline": "채용 시 마감",
-      "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/49921478?sc=13&sn=1012&utm_source=smartai&utm_medium=email&utm_campaign=smartai",
-      "apply_method": "JOBKOREA 온라인 지원",
-      "source": "Gmail 브리지 (jobkorea)",
-      "match_score": 84,
-      "is_short_term": true,
-      "is_embassy_ref": false,
-      "discovered_at": "2026-12-12T08:32:25+09:00",
       "tags": [
         "단기·알바",
         "워라밸"
